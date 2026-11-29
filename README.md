@@ -1,5 +1,104 @@
 # vhcopress
 
-A documentation framework for React: a Markdown renderer, a docs viewer with search, and a build command.
+A documentation framework for React: a Markdown renderer, a docs viewer with search, and a build
+command. It works with any router, and your application supplies the theme, header and footer.
 
-Licensed under the [Apache License 2.0](LICENSE).
+| Entry | What it gives you |
+| --- | --- |
+| `vhcopress/renderer` | `MarkdownRenderer` with callouts, code groups, highlighting and Mermaid diagrams |
+| `vhcopress/viewer` | `DocsIndex` and `DocsViewer`: layout, sidebar, search, pages, code explorers and snippets |
+| `vhcopress build` | Turns a folder of Markdown into the files the viewer reads |
+
+[example](example) is a complete site.
+
+## Install
+
+Install the tarball of a release. Its URL and checksum go into your lockfile.
+
+```bash
+npm install https://github.com/vhco-pro/vhcopress/releases/download/v<version>/vhcopress-<version>.tgz
+```
+
+React 19 and `@tanstack/react-query` 5 are peer dependencies. `sharp` and `svgo` are optional; with
+them, the build makes images smaller.
+
+## Render Markdown
+
+Wrap your application once, inside your React Query provider:
+
+```tsx
+import { DocsEnvironmentProvider, MarkdownRenderer } from 'vhcopress/renderer';
+
+<DocsEnvironmentProvider value={{ location, navigate, Link, theme }}>
+  <MarkdownRenderer content={markdown} />
+</DocsEnvironmentProvider>
+```
+
+`Link` receives `to`, and `navigate` is called with a path; both leave out `basePath`. Without them, links load
+the page in full.
+
+The renderer sanitizes raw HTML. Set `trustedHtml` only for content you reviewed and ship yourself.
+Content from users or other repositories must leave it unset.
+
+## Styles
+
+Import the stylesheet after Tailwind CSS 4, in the file that defines your colour tokens:
+
+```css
+@import "tailwindcss";
+@import "vhcopress/styles.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+The tokens are `background`, `foreground`, `muted`, `muted-foreground`, `primary`, `accent`,
+`accent-foreground`, `border`, `input` and `ring`. Put the `dark` class on the root element when
+`theme` is `dark`. With a fixed header, set `--docs-header-height` to its height.
+
+## Build a collection
+
+```js
+// vhcopress.config.mjs
+export default {
+  root: 'docs',
+  output: 'public',
+  filter: (path, kind) => kind === 'directory' || !path.endsWith('-draft.md'),
+  redirects: 'redirects.json',
+};
+```
+
+`npx vhcopress build` writes `public/docs/`, `public/docs-index.json`,
+`public/docs-search-index.json` and `public/docs-redirects.json`. It replaces `public/docs/`.
+
+| Setting | Meaning |
+| --- | --- |
+| `root`, `output` | The content root and the output folder. Required. |
+| `name` | The name in the output paths, `docs` by default |
+| `filter` | A function, or a module that exports one, that says which Markdown files and folders are published |
+| `transform` | Changes each Markdown file before it is copied and indexed |
+| `publishedAssets` | Data files to copy as they are; images are always copied from included folders |
+| `redirects` | A JSON file with a `redirects` map of old to new page paths |
+| `htmlPages` | Lists `.html` files by title without copying them |
+
+Paths are relative to the config file. Export a list to build several collections. `GITHUB_TOKEN` is
+sent only to GitHub, for directives that read from a repository.
+
+## Show a collection
+
+```tsx
+import { DocsIndex, DocsViewer } from 'vhcopress/viewer';
+
+const docs = {
+  id: 'docs', docsBase: '/docs', indexFile: '/docs-index.json', searchIndexFile: '/docs-search-index.json',
+  title: 'Documentation', description: 'Guides and references.', trustedHtml: true,
+};
+
+<DocsIndex collection={docs} />   // at /docs
+<DocsViewer collection={docs} />  // below it; reads the page from the environment's location
+```
+
+Code explorers and snippets need `trustedHtml`.
+
+## License
+
+[Apache License 2.0](LICENSE). Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
