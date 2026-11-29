@@ -1,0 +1,41 @@
+name: Tag
+
+# Manual while the repository is private; a push to main joins when it is public.
+# The tag is pushed with the workflow's own token, which starts no other workflow, so this run
+# publishes the tag it made.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    name: Version
+    if: github.ref == 'refs/heads/main'
+    needs: checks
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: vhco-pro/version-workflow/.github/workflows/version.yml@57e739c366b323aad0961e8c53c6a3a769c90622 # v0.1.4
+    with:
+      preview-label: ''
+
+  release:
+    name: Release
+    if: needs.version.outputs.tagged == 'true'
+    needs: version
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}

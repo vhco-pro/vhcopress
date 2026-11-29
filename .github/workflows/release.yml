@@ -1,0 +1,124 @@
+name: Release
+
+# Publishes an exact version tag. A dispatch or a repeated run for the same tag rebuilds it and
+# compares: a published file is kept when it is the same and never replaced.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish or check again
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  pack:
+    name: Pack once
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Accept only a version tag
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm version --no-git-tag-version --allow-same-version "${TAG#v}"
+      - run: npm run check
+      - name: Pack, guard and checksum the tarball
+        run: |
+          file="vhcopress-${TAG#v}.tgz"
+          mkdir release
+          npm pack --pack-destination release
+          node scripts/package-guard.ts "release/$file"
+          cd release
+          sha256sum "$file" > "$file.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  example:
+    name: Example site
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run example -- "release/vhcopress-${TAG#v}.tgz"
+      - run: npm run smoke
+
+  publish:
+    name: Publish
+    needs: [pack, example]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Compare with what the tag already publishes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/reconcile-release.ts "$TAG" "release/vhcopress-${TAG#v}.tgz"
+      - name: Read the version
+        id: version
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - uses: vhco-pro/gh-release-action@7d87a95717a08e5ada8b7291ab06813cd36427ef # v0.2.0
+        with:
+          tag: ${{ env.TAG }}
+          files: |
+            release/vhcopress-${{ steps.version.outputs.version }}.tgz
+            release/vhcopress-${{ steps.version.outputs.version }}.tgz.sha256
