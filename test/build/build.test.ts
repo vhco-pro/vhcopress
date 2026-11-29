@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import MiniSearch from 'minisearch';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { build, type BuildConfig } from '../../src/build/index.ts';
 import type { DocsIndex } from '../../src/viewer/docsTypes.ts';
 import { tree } from './tree.ts';
@@ -149,7 +149,6 @@ describe('code explorers and snippets', () => {
 
 describe('the vhcopress command', () => {
   const bin = resolve('bin/vhcopress.js');
-  beforeAll(() => { execFileSync('npm', ['run', '-s', 'build']); }, 120_000);
   const cli = (cwd: string, ...args: string[]) => execFileSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8', stdio: 'pipe' });
 
   it('builds from a config file whose paths are relative to it', () => {

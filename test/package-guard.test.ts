@@ -32,7 +32,6 @@ describe('package.json', () => {
 describe('the packed package', () => {
   const directory = mkdtempSync(join(tmpdir(), 'vhcopress-pack-')); let tarball = '';
   beforeAll(() => {
-    execFileSync('npm', ['run', '-s', 'build']);
     const [packed] = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', directory], { encoding: 'utf8' })) as { filename: string }[];
     tarball = join(directory, packed?.filename ?? '');
   }, 120_000);
