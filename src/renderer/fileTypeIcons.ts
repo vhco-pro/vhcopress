@@ -1,7 +1,5 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 
-const BASE = '/icons/file-types';
-
 /** Maps file extensions to icon filenames (without .svg). Used by CodeExplorer/FileTreeViewer. */
 const EXT_TO_ICON: Record<string, string> = {
   tf: 'terraform',
@@ -109,19 +107,19 @@ const LANG_TO_ICON: Record<string, string> = {
  * Returns the path to a file-type SVG icon for the given filename,
  * or null if no icon is available (use Lucide File as fallback).
  */
-export function getFileTypeIcon(name: string): string | null {
+export function getFileTypeIcon(base: string | undefined, name: string): string | null {
   const ext = name.includes('.') ? name.split('.').pop()?.toLowerCase() : '';
   if (!ext) return null;
   const icon = EXT_TO_ICON[ext];
-  return icon ? `${BASE}/${icon}.svg` : null;
+  return base && icon ? `${base}/${icon}.svg` : null;
 }
 
 /**
  * Returns the path to a language SVG icon for the given language name/keyword,
  * or null if no icon is available. Used by CodeGroup tabs.
  */
-export function getLanguageIcon(lang: string): string | null {
+export function getLanguageIcon(base: string | undefined, lang: string): string | null {
   const key = lang.trim().toLowerCase();
   const icon = LANG_TO_ICON[key];
-  return icon ? `${BASE}/${icon}.svg` : null;
+  return base && icon ? `${base}/${icon}.svg` : null;
 }

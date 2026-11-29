@@ -24,7 +24,7 @@ interface CodeGroupProps {
  * </CodeGroup>
  */
 export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProps) {
-  const { staticRender, theme } = useDocsEnvironment();
+  const { staticRender, theme, fileIcons, assetUrl } = useDocsEnvironment();
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [highlightedBlocks, setHighlightedBlocks] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
@@ -128,7 +128,7 @@ export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProp
         <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto" role="tablist">
           {codeBlocks.map((_, index) => {
             const displayLang = getLabel(index);
-            const iconPath = getLanguageIcon(displayLang) ?? getLanguageIcon(getLanguage(index));
+            const iconPath = getLanguageIcon(fileIcons, displayLang) ?? getLanguageIcon(fileIcons, getLanguage(index));
             const isActive = activeTab === index;
             return (
               <button
@@ -143,7 +143,7 @@ export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProp
               >
                 {iconPath ? (
                   <img
-                    src={iconPath}
+                    src={assetUrl(iconPath)}
                     alt=""
                     aria-hidden
                     className="h-3.5! w-3.5! my-0! rounded-none! opacity-90"

@@ -2,6 +2,7 @@
 
 import { File, Folder } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useDocsEnvironment } from './DocsEnvironment.tsx';
 import { getFileTypeIcon } from './fileTypeIcons.ts';
 
 interface TreeLine {
@@ -10,10 +11,11 @@ interface TreeLine {
   isDir: boolean;
 }
 
-function getFileIcon(name: string): ReactNode {
-  const icon = getFileTypeIcon(name);
+function FileIcon({ name }: { name: string }): ReactNode {
+  const { fileIcons, assetUrl } = useDocsEnvironment();
+  const icon = getFileTypeIcon(fileIcons, name);
   if (icon) {
-    return <img src={icon} alt="" aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0" loading="lazy" style={{ margin: 0, height: '1.125rem' }} />;
+    return <img src={assetUrl(icon)} alt="" aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0" loading="lazy" style={{ margin: 0, height: '1.125rem' }} />;
   }
   return <File className="h-[1.125rem] w-[1.125rem] shrink-0 text-muted-foreground" />;
 }
@@ -79,7 +81,7 @@ export function FileTreeViewer({ content }: FileTreeViewerProps) {
           >
             {line.isDir
               ? <Folder className="h-[1.125rem] w-[1.125rem] shrink-0 text-blue-500" />
-              : getFileIcon(line.name)
+              : <FileIcon name={line.name} />
             }
             <span>{line.name}</span>
           </li>

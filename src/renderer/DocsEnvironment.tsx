@@ -28,11 +28,16 @@ export interface DocsEnvironment {
   theme: DocsTheme;
   location: DocsLocation;
   /** Goes to a path that leaves out the base path; a full page load by default. */
-  navigate?: (to: string) => void;
+  navigate?: (to: string, options?: { replace?: boolean }) => void;
   Link: ComponentType<DocsLinkProps>;
   /** Logos for headings and icons; none by default. */
   brands: readonly Brand[];
   directives: DocsDirectives;
+  /** Where the host serves file type icons; generic icons show without it. */
+  fileIcons?: string;
+  /** Shown above and below the documentation layout. */
+  header?: ReactNode;
+  footer?: ReactNode;
   /** Built files by URL, for prerendering. */
   files?: Record<string, string>;
   codeBlocks?: DocsCodeBlockPresentation;
@@ -65,6 +70,10 @@ export function useDocsEnvironment() {
   const environment = useContext(DocsEnvironmentContext);
   const { basePath, navigate: hostNavigate } = environment;
   const assetUrl = useCallback((url: string) => withBase(basePath, url), [basePath]);
-  const navigate = useCallback((to: string) => { if (hostNavigate) hostNavigate(to); else window.location.assign(withBase(basePath, to)); }, [basePath, hostNavigate]);
+  const navigate = useCallback((to: string, options?: { replace?: boolean }) => {
+    if (hostNavigate) hostNavigate(to, options);
+    else if (options?.replace) window.location.replace(withBase(basePath, to));
+    else window.location.assign(withBase(basePath, to));
+  }, [basePath, hostNavigate]);
   return { ...environment, assetUrl, navigate };
 }
