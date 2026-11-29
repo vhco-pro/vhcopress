@@ -1,0 +1,11 @@
+// Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    projects: [
+      { test: { name: 'node', include: ['test/*.test.ts'] } },
+      { test: { name: 'dom', include: ['test/*/**/*.test.{ts,tsx}'], environment: 'happy-dom', setupFiles: ['./test/setup.ts'] } },
+    ],
+  },
+});

@@ -1,0 +1,145 @@
+/* Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0. */
+/* Markdown content styling for README display */
+.markdown-content {
+  @apply text-foreground max-w-4xl;
+}
+
+/* The docs viewer sizes its own centre column (DocsLayout), which grows as the
+   side panes narrow or collapse, so the README-display cap above must not apply
+   inside it. Unlayered on purpose: a `max-w-none` utility would lose to the
+   unlayered rule above. */
+.docs-main .markdown-content {
+  max-width: none;
+}
+
+/* A page's opening element (its H1, when no breadcrumb or frontmatter table
+   precedes it) starts flush with the column's top padding, level with the
+   search box and "On this page" rows of the panes on either side. The heading
+   margin is spacing from the content above it, and here there is none. */
+.docs-main .markdown-content > :first-child {
+  margin-top: 0;
+}
+
+/* A heading reached through an anchor (a deep link, an in-page link, the table
+   of contents) lands clear of the fixed navigation instead of at the very top
+   of the window underneath it.
+   Below `lg` that is where a page title sits, under the fixed docs bar: `pt-32`
+   on the wrapper plus `pt-12` on <main> in DocsLayout.
+   From `lg` up it is level with the search box and "On this page" rows of the
+   side panes, which is where a title sits too. On a scrolled page those rows
+   are at the panes' sticky offset (`top-24` in DocsPane) plus their `pt-4`. */
+.docs-main .markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--spacing) * 44);
+}
+
+@media (width >= 64rem) {
+  .docs-main .markdown-content :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: calc(var(--spacing) * 28);
+  }
+}
+
+/* Typographic hierarchy: headings in full foreground, body in softer tone (Auth0/docs-style contrast) */
+.markdown-content h1 {
+  @apply text-foreground text-3xl font-bold mt-8 mb-4 pb-2 border-b border-border;
+}
+
+.markdown-content h2 {
+  @apply text-foreground text-2xl font-semibold mt-6 mb-3;
+}
+
+.markdown-content h3 {
+  @apply text-foreground text-xl font-semibold mt-5 mb-2;
+}
+
+.markdown-content h4 {
+  @apply text-foreground text-lg font-semibold mt-4 mb-2;
+}
+
+.markdown-content h5 {
+  @apply text-foreground text-base font-semibold mt-3 mb-2;
+}
+
+.markdown-content h6 {
+  @apply text-foreground text-sm font-semibold mt-3 mb-2;
+}
+
+.markdown-content p {
+  @apply mb-4 leading-relaxed;
+}
+
+/* Callout boxes own their padding; zero the trailing bottom margin of their last
+   block (paragraph, list, or the last item of a trailing list) so the box doesn't
+   end up with more empty space at the bottom than the top. More specific than the
+   `.markdown-content p`/`li` rules so it wins. */
+.markdown-content [role='alert'] p:last-child,
+.markdown-content [role='alert'] ul:last-child,
+.markdown-content [role='alert'] ol:last-child,
+.markdown-content [role='alert'] ul:last-child li:last-child,
+.markdown-content [role='alert'] ol:last-child li:last-child {
+  margin-bottom: 0;
+}
+
+.dark .markdown-content p {
+  color: #d7dfe9;
+}
+
+html:not(.dark) .markdown-content p {
+  @apply text-slate-600;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  @apply mb-4 ml-6;
+}
+
+.markdown-content ul {
+  @apply list-disc;
+}
+
+.markdown-content ol {
+  @apply list-decimal;
+}
+
+.markdown-content li {
+  @apply mb-2;
+}
+
+.dark .markdown-content li {
+  color: #d7dfe9;
+}
+
+html:not(.dark) .markdown-content li {
+  @apply text-slate-600;
+}
+
+.markdown-content li > ul,
+.markdown-content li > ol {
+  @apply mt-2 mb-0;
+}
+
+.markdown-content code {
+  @apply bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-700/30 text-indigo-800 dark:text-indigo-200 px-1.5 py-0.5 rounded-md text-sm font-mono whitespace-nowrap;
+}
+
+.markdown-content pre:not([class*='shiki']) {
+  @apply bg-muted p-4 rounded-lg overflow-x-auto mb-4;
+}
+
+.markdown-content pre:not([class*='shiki']) code {
+  @apply bg-transparent p-0 whitespace-pre;
+}
+
+.markdown-content pre code {
+  white-space: pre;
+}
+
+/* Strip Shiki background in code explorer and snippets - works inside Dialog portals outside .markdown-content */
+.code-explorer-code pre[class*='shiki'],
+.github-snippet-code pre[class*='shiki'] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.code-explorer-code pre[class*='shiki'] code,
+.github-snippet-code pre[class*='shiki'] code {
+  background-color: transparent !important;
+}

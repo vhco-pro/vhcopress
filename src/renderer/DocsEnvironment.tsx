@@ -1,0 +1,70 @@
+// Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
+import { createContext, useCallback, useContext, useMemo, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from 'react';
+import type { Brand } from './brands.ts';
+
+/**
+ * How code frames look. `framed` with the `default` tone applies when a host sets nothing;
+ * `classic` keeps the transparent frame, and the `deep` tone darkens the fills in dark mode.
+ */
+export interface DocsCodeBlockPresentation { style?: 'framed' | 'classic'; tone?: 'default' | 'deep' }
+/** How Markdown tables look. `framed` applies when a host sets nothing; `open` drops the frame and keeps the tinted header as a band. */
+export interface DocsTablePresentation { style?: 'framed' | 'open' }
+export type DocsTheme = 'light' | 'dark';
+/** The page the host shows. `pathname` leaves out the base path; `key` changes on every navigation. */
+export interface DocsLocation { pathname: string; hash: string; key?: string }
+/** `to` leaves out the base path, so a router link with a basename takes it unchanged. */
+export type DocsLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { to: string };
+export interface DocsCodeExplorerProps { path: string; defaultFile?: string; docsBase?: string }
+export interface DocsCodeSnippetProps { url: string; docsBase?: string }
+/** Directives that read built files. The viewer supplies them; without one the directive shows its source as a reference. */
+export interface DocsDirectives { codeExplorer?: ComponentType<DocsCodeExplorerProps>; codeSnippet?: ComponentType<DocsCodeSnippetProps> }
+
+/** Everything the package needs from the application around it. */
+export interface DocsEnvironment {
+  /** Path the application is mounted under, without a trailing slash; empty at the root. */
+  basePath: string;
+  /** Renders complete markup with no browser work, for prerendering. */
+  staticRender: boolean;
+  theme: DocsTheme;
+  location: DocsLocation;
+  /** Goes to a path that leaves out the base path; a full page load by default. */
+  navigate?: (to: string) => void;
+  Link: ComponentType<DocsLinkProps>;
+  /** Logos for headings and icons; none by default. */
+  brands: readonly Brand[];
+  directives: DocsDirectives;
+  /** Built files by URL, for prerendering. */
+  files?: Record<string, string>;
+  codeBlocks?: DocsCodeBlockPresentation;
+  tables?: DocsTablePresentation;
+}
+
+function withBase(basePath: string, url: string): string {
+  return url.startsWith('/') && !url.startsWith('//') && basePath && url !== basePath && !url.startsWith(`${basePath}/`) ? basePath + url : url;
+}
+
+function PlainLink({ to, ...props }: DocsLinkProps) {
+  const { basePath } = useContext(DocsEnvironmentContext);
+  return <a {...props} href={withBase(basePath, to)} />;
+}
+
+const ROOT: DocsEnvironment = {
+  basePath: '', staticRender: false, theme: 'light', location: { pathname: '', hash: '' }, Link: PlainLink, brands: [], directives: {},
+};
+
+const DocsEnvironmentContext = createContext<DocsEnvironment>(ROOT);
+
+/** Connects the package to its host. A nested provider changes only what it sets. */
+export function DocsEnvironmentProvider({ value, children }: { value: Partial<DocsEnvironment>; children: ReactNode }) {
+  const parent = useContext(DocsEnvironmentContext);
+  const merged = useMemo(() => ({ ...parent, ...value }), [parent, value]);
+  return <DocsEnvironmentContext value={merged}>{children}</DocsEnvironmentContext>;
+}
+
+export function useDocsEnvironment() {
+  const environment = useContext(DocsEnvironmentContext);
+  const { basePath, navigate: hostNavigate } = environment;
+  const assetUrl = useCallback((url: string) => withBase(basePath, url), [basePath]);
+  const navigate = useCallback((to: string) => { if (hostNavigate) hostNavigate(to); else window.location.assign(withBase(basePath, to)); }, [basePath, hostNavigate]);
+  return { ...environment, assetUrl, navigate };
+}
