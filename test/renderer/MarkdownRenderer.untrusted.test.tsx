@@ -5,7 +5,7 @@ import { MarkdownRenderer } from '../../src/renderer/MarkdownRenderer.tsx';
 
 vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), run: vi.fn() } }));
 
-// Content a module author or repository owner controls, such as a registry module README.
+// Content someone other than the host controls, such as a README from another repository.
 const hostile = [
   '# Module',
   '',
@@ -35,7 +35,7 @@ function eventHandlerAttributes(root: Element): string[] {
 }
 
 describe('MarkdownRenderer with untrusted content', () => {
-  it('renders script, event-handler and javascript: payloads inert by default', () => {
+  it('renders script, event-handler and javascript: sources inert by default', () => {
     const { container } = renderMarkdown(hostile);
     expect(container.querySelector('script')).toBeNull();
     expect(container.querySelector('iframe')).toBeNull();
@@ -83,15 +83,15 @@ describe('MarkdownRenderer with untrusted content', () => {
   });
 });
 
-describe('MarkdownRenderer code groups with untrusted content', () => {
-  const payload = '<img src="x" onerror="window.__injected = true">';
-  const group = ['::: code-group', '```no-such-language [One]', payload, '```', '```no-such-language [Two]', payload, '```', ':::'].join('\n');
+describe('MarkdownRenderer code groups', () => {
+  const source = '<img src="x" onerror="window.__injected = true">';
+  const group = ['::: code-group', '```no-such-language [One]', source, '```', '```no-such-language [Two]', source, '```', ':::'].join('\n');
 
   it('shows code in an unknown language as text', async () => {
     const { container } = renderMarkdown(group);
-    await waitFor(() => { expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent(payload); });
+    await waitFor(() => { expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent(source); });
     await new Promise(resolve => setTimeout(resolve, 200));
-    expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent(payload);
+    expect(container.querySelector('[role="tabpanel"]')).toHaveTextContent(source);
     expect(container.querySelector('[role="tabpanel"] img')).toBeNull();
     expect(eventHandlerAttributes(container)).toEqual([]);
   });

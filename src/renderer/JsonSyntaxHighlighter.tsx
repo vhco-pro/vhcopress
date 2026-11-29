@@ -122,16 +122,16 @@ function tokenizeJson(json: string): Token[] {
 }
 
 const getTokenColors = (stringColor: 'green' | 'white' = 'green'): Record<Token['type'], string> => ({
-  key: 'text-orange-600 dark:text-orange-400',           // Keys - orange (exact same as JsonViewer)
+  key: 'text-orange-600 dark:text-orange-400',           // Keys - orange
   string: stringColor === 'white' 
     ? 'text-foreground'                                   // Strings - white (better visibility/accessibility)
     : 'text-green-600 dark:text-green-400',              // Strings - green (default)
-  number: 'text-blue-600 dark:text-blue-400',             // Numbers - blue (exact same as JsonViewer)
-  boolean: 'text-purple-600 dark:text-purple-400',        // Booleans - purple (exact same as JsonViewer)
-  null: 'text-gray-500 dark:text-gray-400',               // Null - gray (exact same as JsonViewer)
-  objectBracket: 'text-blue-600 dark:text-blue-400',     // Object brackets {} - blue (exact same as JsonViewer)
-  arrayBracket: 'text-purple-600 dark:text-purple-400', // Array brackets [] - purple (exact same as JsonViewer)
-  punctuation: 'text-muted-foreground',                  // Colons, commas - muted (exact same as JsonViewer)
+  number: 'text-blue-600 dark:text-blue-400',             // Numbers - blue
+  boolean: 'text-purple-600 dark:text-purple-400',        // Booleans - purple
+  null: 'text-gray-500 dark:text-gray-400',               // Null - gray
+  objectBracket: 'text-blue-600 dark:text-blue-400',     // Object brackets {} - blue
+  arrayBracket: 'text-purple-600 dark:text-purple-400', // Array brackets [] - purple
+  punctuation: 'text-muted-foreground',                  // Colons, commas - muted
   whitespace: '',                                         // Whitespace - no color
 });
 

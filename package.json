@@ -4,6 +4,10 @@
   "description": "A documentation framework for React: a Markdown renderer, a docs viewer with search, and a build command.",
   "license": "Apache-2.0",
   "author": "VH & Co BV",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vhco-pro/vhcopress.git"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"

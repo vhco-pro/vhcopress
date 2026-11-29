@@ -1,8 +1,6 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 
-// Net for CodeGroup's preserve-manual-memoization fix: `codeBlocks` is now memoized
-// so the `activeCodeText` useMemo has a stable dependency. Pins the observable
-// contract that depends on codeBlocks - tab extraction, labels, and switching.
+// Tab extraction, labels and switching.
 
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';

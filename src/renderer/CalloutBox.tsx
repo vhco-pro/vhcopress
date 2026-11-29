@@ -58,15 +58,7 @@ const calloutConfig: Record<
   },
 };
 
-/**
- * CalloutBox - Renders admonition/callout boxes matching design system
- * 
- * Matches the pattern from NotificationToast:
- * - Blurry background (backdrop-blur-md)
- * - Colored border and text
- * - Icon from lucide-react
- * - Rounded corners
- */
+/** A callout: an icon and text in the colour of its type. */
 export function CalloutBox({ type, title, children, className }: CalloutBoxProps) {
   const config = calloutConfig[type];
   const Icon = config.icon;

@@ -183,8 +183,7 @@ function InteractiveCodeExplorer({ path, defaultFile = '', docsBase = '/docs' }:
 
 
   // Fetch the manifest (immutable per path → cache forever, no retry). React
-  // Query's cache (app-root QueryClient) survives the ReactMarkdown remounts that
-  // markdownKey changes trigger, so a manual module cache is no longer needed.
+  // Query's cache survives remounts.
   const { data: manifest = null, isError: manifestError } = useQuery({
     queryKey: ['docs-code-explorer', docsBase, path],
     queryFn: async (): Promise<ExplorerManifest> => {

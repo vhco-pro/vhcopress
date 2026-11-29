@@ -1,7 +1,7 @@
 /* Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0. */
 /*
  * Import this after Tailwind CSS 4 and after the theme that defines its colour tokens
- * (background, foreground, muted, primary, border, ring, accent, popover). The source line
+ * (background, foreground, muted, primary, border, ring, accent). The source line
  * lets Tailwind find the utility classes the components use.
  */
 @source "./**/*.js";
