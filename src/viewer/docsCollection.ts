@@ -36,7 +36,7 @@ export interface DocsCollection {
   trustedHtml?: boolean;
   /** Shows each page's frontmatter as a table. */
   showMetadata?: boolean;
-  /** Map of old to new page paths; `<docsBase>/docs-redirects.json` by default. */
+  /** Map of old to new page paths; `<docsBase>-redirects.json` by default. */
   redirectsFile?: string;
 }
 /** Defaults suit a public site: a text-only sidebar of page titles grouped under section labels. */

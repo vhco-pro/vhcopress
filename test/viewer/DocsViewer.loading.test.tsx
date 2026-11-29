@@ -20,7 +20,7 @@ function open(path: string, index: DocsIndex | null, replies: Record<string, Rep
   fetchMock.mockImplementation(input => {
     const url = requestUrl(input);
     if (url === '/stack/manual-index.json') return Promise.resolve(new Response(JSON.stringify(index), { status: index ? 200 : 503 }));
-    if (url === '/stack/manual/docs-redirects.json') return Promise.resolve(new Response('{}'));
+    if (url === '/stack/manual-redirects.json') return Promise.resolve(new Response('{}'));
     const reply = replies[url];
     return Promise.resolve(new Response(reply?.body ?? 'Missing', { status: reply?.status ?? (reply ? 200 : 404), headers: { 'content-type': reply?.type ?? 'text/markdown' } }));
   });

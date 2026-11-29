@@ -1,4 +1,5 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
+import { GITHUB_SNIPPET } from '../shared.ts';
 import { isRecord, type UnknownRecord } from './nodes.ts';
 
 export interface CodeGroupItem {
@@ -55,8 +56,6 @@ function isCodeExplorerStart(node: unknown): { path: string; defaultFile: string
   return { path: match[1], defaultFile: match[2] ?? '', selfClosed };
 }
 
-const GITHUB_SNIPPET_RE = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+?)(?:#L(\d+)(?:-L(\d+))?)?$/;
-
 function isCodeSnippetStart(node: unknown): { url: string; selfClosed: boolean } | null {
   const text = paragraphText(node);
   if (typeof text !== 'string') return null;
@@ -65,7 +64,7 @@ function isCodeSnippetStart(node: unknown): { url: string; selfClosed: boolean }
   const directiveMatch = /^:::\s*code-snippet\s+(\S+)\s*$/i.exec(firstLine);
   if (!directiveMatch) return null;
   const url = directiveMatch[1] ?? '';
-  if (!GITHUB_SNIPPET_RE.test(url)) return null;
+  if (!GITHUB_SNIPPET.test(url)) return null;
   const selfClosed = lines.length > 1 && lines.slice(1).some((l) => /^:::\s*$/.test(l.trim()));
   return { url, selfClosed };
 }

@@ -38,7 +38,7 @@ export function DocsViewer({ collection, renderPath }: DocsViewerProps) {
     !index.flat[`${directoryPath}/README.md`] && !index.flat[`${directoryPath}/readme.md`];
 
   // A renamed page keeps working: the redirect map sends its old path to the new one before any fetch.
-  const redirectsFile = collection.redirectsFile ?? `${docsBase}/docs-redirects.json`;
+  const redirectsFile = collection.redirectsFile ?? `${docsBase}-redirects.json`;
   const { data: redirects } = useQuery<Record<string, string>>({
     queryKey: ['docs-redirects', redirectsFile],
     queryFn: async () => {

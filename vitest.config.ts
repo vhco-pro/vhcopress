@@ -4,8 +4,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: 'node', include: ['test/*.test.ts'] } },
-      { test: { name: 'dom', include: ['test/*/**/*.test.{ts,tsx}'], environment: 'happy-dom', setupFiles: ['./test/setup.ts'] } },
+      { test: { name: 'node', include: ['test/*.test.ts', 'test/build/**/*.test.ts'] } },
+      { test: { name: 'dom', include: ['test/{renderer,viewer}/**/*.test.{ts,tsx}'], environment: 'happy-dom', setupFiles: ['./test/setup.ts'] } },
     ],
   },
 });

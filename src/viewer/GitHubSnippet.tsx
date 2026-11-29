@@ -2,6 +2,7 @@
 
 import { useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 import { DocsCodeBlock } from '../renderer/DocsCodeBlock.tsx';
+import { snippetHash } from '../shared.ts';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Copy, Check } from 'lucide-react';
@@ -17,15 +18,6 @@ interface SnippetData {
   lang: string;
   content: string;
   url: string;
-}
-
-// Must match the build script's snippetHash function
-function snippetHash(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash).toString(36);
 }
 
 export interface GitHubSnippetProps {

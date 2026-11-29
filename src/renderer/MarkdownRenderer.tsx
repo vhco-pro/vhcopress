@@ -20,6 +20,7 @@ import { useDocsEnvironment } from './DocsEnvironment.tsx';
 import { parseFrontmatter } from './frontmatter.ts';
 import { CodeRenderContext, MarkdownPre, type CodeRenderState, type HighlightRequestData } from './MarkdownCode.tsx';
 import type { ReactElementLike } from './nodes.ts';
+import { headingId } from '../shared.ts';
 import { glassSurface } from './surfaces.ts';
 
 // Types for ReactMarkdown components
@@ -188,7 +189,7 @@ export function MarkdownRenderer({
     // h1-h4 starting with a brand name gets that brand. `heading_icons: false` turns the automatic match off.
     const heading = (Tag: 'h1' | 'h2' | 'h3' | 'h4', props: MarkdownHeadingProps) => {
       const text = extractTextFromChildren(props.children);
-      const id = text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+      const id = headingId(text);
       const brand = (Tag === 'h1' ? pageBrand : undefined) ?? (headingIcons ? brandForHeading(brands, text, brandLogos) : undefined);
       if (!brand) return <Tag id={id} {...props} />;
       const { children, className, ...rest } = props;
@@ -204,13 +205,13 @@ export function MarkdownRenderer({
       h5: ({ ...props }: MarkdownHeadingProps) => {
         const children = props.children;
         const text = extractTextFromChildren(children);
-        const id = text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+        const id = headingId(text);
         return <h5 id={id} {...props} />;
       },
       h6: ({ ...props }: MarkdownHeadingProps) => {
         const children = props.children;
         const text = extractTextFromChildren(children);
-        const id = text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+        const id = headingId(text);
         return <h6 id={id} {...props} />;
       },
       // Blockquote - Parse for callout boxes

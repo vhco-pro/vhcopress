@@ -9,11 +9,15 @@
     "**/*.css"
   ],
   "files": [
+    "bin",
     "dist",
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
+  "bin": {
+    "vhcopress": "./bin/vhcopress.js"
+  },
   "exports": {
     "./renderer": {
       "types": "./dist/renderer/index.d.ts",
@@ -43,7 +47,17 @@
   "peerDependencies": {
     "@tanstack/react-query": ">=5",
     "react": ">=19",
-    "react-dom": ">=19"
+    "react-dom": ">=19",
+    "sharp": ">=0.34",
+    "svgo": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "sharp": {
+      "optional": true
+    },
+    "svgo": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -61,6 +75,8 @@
     "happy-dom": "^21.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "svgo": "^4.1.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
@@ -78,6 +94,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "shiki": "^4.6.0",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.1",
+    "yaml": "^2.9.1"
   }
 }

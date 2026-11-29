@@ -2,6 +2,7 @@
 
 import { useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
+import { headingId } from '../shared.ts';
 import { Menu } from 'lucide-react';
 import { cn } from '../renderer/cn.ts';
 
@@ -38,7 +39,7 @@ export function TableOfContents({ content, className, headerAction, hideHeader =
       const extractedHeadings: Heading[] = [];
 
       headingElements.forEach((element) => {
-        const id = element.id || element.textContent?.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || '';
+        const id = element.id || headingId(element.textContent);
         const text = element.textContent || '';
         const level = parseInt(element.tagName.charAt(1), 10);
 
