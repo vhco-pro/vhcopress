@@ -41,7 +41,9 @@ describe('the publish step', () => {
     const { status, stderr, calls } = reconcile({ [TARBALL]: 'other', [CHECKSUM]: sum('other') });
     expect(status).toBe(1);
     expect(stderr).toMatch(/differs/);
-    expect(calls).not.toMatch(/upload|delete|edit|create|--clobber|-X|--method/);
+    // Only the lookup and the two downloads; nothing that could change the release.
+    expect(calls.trim().split('\n').map(call => call.split(' ').slice(0, 2).join(' '))).toEqual(['api repos/acme/vhcopress/releases/tags/v1.2.3', 'release download', 'release download']);
+    expect(calls).not.toMatch(/(?:^| )(?:--clobber|-X|--method|-f|--field)(?: |$)/m);
   });
   it('fails when the published checksum does not describe the published file', () => { expect(reconcile({ [TARBALL]: 'packed', [CHECKSUM]: sum('other') }).status).toBe(1); });
   it('fails when a release exists without the files', () => { expect(reconcile({}).status).toBe(1); });
