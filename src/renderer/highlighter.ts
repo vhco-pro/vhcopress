@@ -37,8 +37,7 @@ export function isUnknownLanguageError(error: unknown): boolean {
  * Highlight `code` to an HTML string. Same options as Shiki's own `codeToHtml`.
  *
  * It still rejects on failure, so callers keep their plain-text fallback, but a
- * failure that is not an unknown language is reported first. The callers'
- * fallbacks are what made the original defect invisible.
+ * failure that is not an unknown language is reported first.
  */
 export const codeToHtml: typeof shorthands.codeToHtml = async (code, options) => {
   try {

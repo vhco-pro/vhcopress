@@ -30,9 +30,7 @@ export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProp
   const [copied, setCopied] = useState(false);
 
   // Extract code blocks from children (expects <code className="language-...">...</code> nodes).
-  // Memoized so the array identity is stable across renders - otherwise the
-  // `activeCodeText` useMemo below depends on a value recreated every render and
-  // its manual memoization can't be preserved (react-hooks/preserve-manual-memoization).
+  // Memoized so the array identity is stable across renders.
   const codeBlocks = useMemo(() => Children.toArray(children).filter((child: ReactNode) => {
     if (typeof child === 'object' && child !== null && 'props' in child) {
       const className = (child as { props?: { className?: string | string[] } }).props?.className;

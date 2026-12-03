@@ -164,8 +164,7 @@ export function DocsSidebar({ className, onNavigate, collection, showSearch = tr
 
       // A directory whose only child is its own README is a PAGE, not a folder.
       // Expandability is decided on what is LEFT after the README is filtered out, not on the
-      // raw child count - otherwise the chevron offers to expand a folder into nothing, which
-      // is what docs/api-reference, features/dashboard and .../kubernetes/kustomize all did.
+      // raw child count - otherwise the chevron offers to expand a folder into nothing.
       const hasChildren = childrenWithoutReadme.length > 0;
       
       // Check if current path matches this directory's README

@@ -1,6 +1,6 @@
 name: Tag
 
-# Manual while the repository is private; a push to main joins when it is public.
+# Started by hand.
 # The tag is pushed with the workflow's own token, which starts no other workflow, so this run
 # publishes the tag it made.
 on:
