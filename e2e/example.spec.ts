@@ -47,3 +47,14 @@ test('a retired address leads to its page, the theme switches, and a filtered pa
   await expect.poll(background).not.toBe(light);
   expect(await (await request.get('/docs-index.json')).text()).not.toContain('draft');
 });
+
+test('a long token wraps at phone width instead of widening the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const { path, heading } of [{ path: '/docs/guides/configure', heading: 'Configure the server' }, { path: '/docs', heading: 'Example documentation' }]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByText(/DELIBERATELY_LONG|deliberately\.long/)).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+});
