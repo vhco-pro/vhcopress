@@ -10,6 +10,7 @@ import { buildTree } from './navigation.ts';
 import { readPages, type Transform } from './pages.ts';
 import { scan, type IncludeFilter } from './scan.ts';
 import { buildSearchIndex } from './search.ts';
+import { buildDocsRoutes, buildLlmsTxt, buildRobotsTxt, buildSitemapXml, cleanSiteUrl, lintDocsSeo, type SeoSiteConfig } from '../seo/index.ts';
 
 /** Paths are relative to the config file. */
 export interface BuildConfig {
@@ -29,10 +30,12 @@ export interface BuildConfig {
   redirects?: string;
   /** Lists `.html` files by title in the navigation and search, without copying them. */
   htmlPages?: boolean;
+  /** Framework-level SEO preset: emits routes, robots.txt, sitemap.xml (when indexing), llms.txt, and runs SEO lint checks. */
+  seo?: SeoSiteConfig;
   log?: (message: string) => void;
 }
 
-const SETTINGS = new Set(['root', 'output', 'name', 'filter', 'transform', 'publishedAssets', 'redirects', 'htmlPages', 'log']);
+const SETTINGS = new Set(['root', 'output', 'name', 'filter', 'transform', 'publishedAssets', 'redirects', 'htmlPages', 'seo', 'log']);
 
 async function loadFilter(filter: BuildConfig['filter'], directory: string): Promise<IncludeFilter | undefined> {
   if (typeof filter !== 'string') return filter;
@@ -62,6 +65,11 @@ export async function build(config: BuildConfig, directory = process.cwd()): Pro
   for (const key of ['root', 'output'] as const) if (typeof config[key] !== 'string' || !config[key]) throw new Error(`The setting ${key} is required`);
   if (!/^[\w-]+$/.test(name)) throw new Error(`The name ${name} may hold only letters, digits, - and _`);
   if (config.publishedAssets?.some(asset => isAbsolute(asset))) throw new Error('Published assets are relative to the root');
+  if (config.seo) {
+    if (!config.seo.siteName.trim()) throw new Error('seo.siteName is required');
+    if (config.seo.siteUrl) cleanSiteUrl(config.seo.siteUrl);
+    if (config.seo.indexing && !config.seo.siteUrl) throw new Error('Public indexing requires an explicit HTTPS seo.siteUrl');
+  }
   const root = real(resolve(directory, config.root)), output = resolve(directory, config.output), target = join(output, name);
   // The target directory is replaced, so it may not hold the source or lie inside it.
   if (isInside(root, real(target)) || isInside(real(target), root)) throw new Error(`The output ${target} and the content root ${root} overlap`);
@@ -82,9 +90,32 @@ export async function build(config: BuildConfig, directory = process.cwd()): Pro
     else copyFileSync(asset.fullPath, path);
   }
   await buildDirectives(markdown, { root, directory: target, warn: log });
-  write(join(output, `${name}-index.json`), JSON.stringify({ ...buildTree(pages), generated: new Date().toISOString() }, null, 2));
+  const docsIndex = { ...buildTree(pages), generated: new Date().toISOString() };
+  write(join(output, `${name}-index.json`), JSON.stringify(docsIndex, null, 2));
   write(join(output, `${name}-search-index.json`), buildSearchIndex(pages));
   write(join(output, `${name}-redirects.json`), JSON.stringify(redirects, null, 2));
+  if (config.seo) {
+    const seoConfig: SeoSiteConfig = { basePath: `/${name}`, ...config.seo };
+    const routes = buildDocsRoutes(docsIndex, {
+      basePath: seoConfig.basePath,
+      siteName: seoConfig.siteName,
+      defaultDescription: seoConfig.defaultDescription,
+    });
+    const issues = lintDocsSeo(pages, routes);
+    for (const issue of issues) log(`seo [${issue.code}] ${issue.path}: ${issue.message}`);
+    if (seoConfig.strict && issues.length) {
+      throw new Error(`SEO check failed with ${issues.length} issue(s):\n${issues.map(i => `- [${i.code}] ${i.path}: ${i.message}`).join('\n')}`);
+    }
+    write(join(output, `${name}-routes.json`), JSON.stringify(routes, null, 2));
+    const emit = seoConfig.emitFiles === false
+      ? { robots: false, sitemap: false, llmsTxt: false }
+      : { robots: true, sitemap: true, llmsTxt: seoConfig.llmsTxt !== false, ...seoConfig.emitFiles };
+    if (emit.robots) write(join(output, 'robots.txt'), buildRobotsTxt(seoConfig));
+    const sitemap = emit.sitemap ? buildSitemapXml(routes, seoConfig) : null;
+    if (sitemap) write(join(output, 'sitemap.xml'), sitemap);
+    if (emit.llmsTxt) write(join(output, 'llms.txt'), buildLlmsTxt(routes, seoConfig));
+    log(`${name} seo: ${routes.length} routes, indexing=${Boolean(seoConfig.indexing)}, ${issues.length} lint issue(s)`);
+  }
   const missing = assets.length ? await missingOptimisers() : [];
   if (missing.length) log(`Images were copied as they are where ${missing.join(' and ')} would have made them smaller; install ${missing.join(' and ')} to change that.`);
   log(`${name}: ${pages.length} pages, ${assets.length} assets (${optimised} optimised), ${Object.keys(redirects).length} redirects`);

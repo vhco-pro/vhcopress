@@ -8,14 +8,29 @@ function order(value: unknown): number | undefined {
   return Number.isFinite(number) ? number : undefined;
 }
 
+function isoDate(value: unknown): string | undefined {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^\d{4}-\d{2}-\d{2}(?:T[\d:.+-]+Z?)?$/.test(trimmed)) return trimmed;
+  }
+  return undefined;
+}
+
 function fileNode({ relativePath, title, description, metadata }: Page): DocTreeNode {
-  const { status, layout, icon } = metadata, navOrder = order(metadata.nav_order);
+  const { status, layout, icon, author, noindex } = metadata, navOrder = order(metadata.nav_order);
+  const published = isoDate(metadata.published) ?? isoDate(metadata.created);
+  const updated = isoDate(metadata.updated);
   return {
     type: 'file', name: basename(relativePath), path: relativePath, title, description,
     ...(typeof status === 'string' && status ? { status } : {}),
     ...(layout === 'overview' ? { layout } : {}),
     ...(navOrder !== undefined ? { nav_order: navOrder } : {}),
     ...(typeof icon === 'string' && icon ? { icon } : {}),
+    ...(published ? { published } : {}),
+    ...(updated ? { updated } : {}),
+    ...(typeof author === 'string' && author.trim() ? { author: author.trim() } : {}),
+    ...(noindex === true ? { noindex: true } : {}),
   };
 }
 
