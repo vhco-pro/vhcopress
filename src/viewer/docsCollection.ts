@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import type { DocTreeNode, DocsIndex } from './docsTypes.ts';
+import type { SeoSiteConfig } from '../seo/index.ts';
 export type { DocTreeNode, DocsIndex } from './docsTypes.ts';
 /** How a collection's sidebar presents its entries. */
 export interface DocsSidebarOptions {
@@ -38,6 +39,8 @@ export interface DocsCollection {
   showMetadata?: boolean;
   /** Map of old to new page paths; `<docsBase>-redirects.json` by default. */
   redirectsFile?: string;
+  /** Optional SEO configuration; enables client-side head sync on SPA route transitions. */
+  seo?: SeoSiteConfig;
 }
 /** Defaults suit a public site: a text-only sidebar of page titles grouped under section labels. */
 export function sidebarOptions(collection: DocsCollection): DocsSidebarOptions {

@@ -13,6 +13,7 @@ import { Sheet } from './Sheet.tsx';
 import { CodeExplorer } from './CodeExplorer.tsx';
 import { GitHubSnippet } from './GitHubSnippet.tsx';
 import { DocsEnvironmentProvider, useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
+import { useDocHead } from './useDocHead.ts';
 
 interface DocsLayoutProps {
   children: ReactNode;
@@ -22,9 +23,10 @@ interface DocsLayoutProps {
 
 export function DocsLayout({ children, collection, homepage = false }: DocsLayoutProps) {
   const { docsBase } = collection;
-  const { location, Link, header, footer, directives } = useDocsEnvironment();
+  const { location, Link, header, footer, directives, staticRender } = useDocsEnvironment();
   const environment = useMemo(() => ({ directives: { codeExplorer: CodeExplorer, codeSnippet: GitHubSnippet, ...directives } }), [directives]);
   const { data: index } = useDocsIndex(collection);
+  useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
 
@@ -156,15 +158,15 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         <main className="docs-main flex-1 min-w-0 px-4 md:px-8 py-4 pt-12 lg:pt-4">
           {/* Breadcrumb Navigation - Only show in subfolders */}
           {breadcrumbs && (
-            <div className="docs-breadcrumb mb-6 pb-4 overflow-x-auto">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground whitespace-nowrap">
+            <nav aria-label="Breadcrumb" className="docs-breadcrumb mb-6 pb-4 overflow-x-auto">
+              <ol className="flex items-center gap-2 text-sm text-muted-foreground whitespace-nowrap">
                 {breadcrumbs.map((crumb, index) => {
                   const isLast = index === breadcrumbs.length - 1;
                   return (
-                    <div key={crumb.path} className="flex items-center gap-2">
-                      {index > 0 && <span className="text-muted-foreground/60">&gt;</span>}
+                    <li key={crumb.path} className="flex items-center gap-2">
+                      {index > 0 && <span aria-hidden="true" className="text-muted-foreground/60">&gt;</span>}
                       {isLast ? (
-                        <span className="text-foreground font-medium">{crumb.label}</span>
+                        <span aria-current="page" className="text-foreground font-medium">{crumb.label}</span>
                       ) : (
                         <Link
                           to={crumb.path}
@@ -173,16 +175,22 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
                           {crumb.label}
                         </Link>
                       )}
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
-            </div>
+              </ol>
+            </nav>
           )}
           
-          <div className="markdown-content">
-            <DocsEnvironmentProvider value={environment}>{children}</DocsEnvironmentProvider>
-          </div>
+          {homepage ? (
+            <div className="markdown-content">
+              <DocsEnvironmentProvider value={environment}>{children}</DocsEnvironmentProvider>
+            </div>
+          ) : (
+            <article className="markdown-content">
+              <DocsEnvironmentProvider value={environment}>{children}</DocsEnvironmentProvider>
+            </article>
+          )}
           
           {/* Previous/Next Navigation */}
           {!homepage && <DocNavigation index={index ?? null} docsBase={docsBase} />}

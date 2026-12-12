@@ -2,3 +2,4 @@
 export { build, type BuildConfig } from './build.ts';
 export type { Transform } from './pages.ts';
 export type { IncludeFilter } from './scan.ts';
+export type { SeoSiteConfig } from '../seo/index.ts';

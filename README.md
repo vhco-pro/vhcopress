@@ -7,7 +7,8 @@ command. It works with any router, and your application supplies the theme, head
 | --- | --- |
 | `vhcopress/renderer` | `MarkdownRenderer` with callouts, code groups, highlighting and Mermaid diagrams |
 | `vhcopress/viewer` | `DocsIndex` and `DocsViewer`: layout, sidebar, search, pages, code explorers and snippets |
-| `vhcopress build` | Turns a folder of Markdown into the files the viewer reads |
+| `vhcopress/build` | Turns a folder of Markdown into the files the viewer reads |
+| `vhcopress/seo` | Canonical routes, `<head>` metadata + JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, and SEO lint |
 
 [example](example) is a complete site.
 
@@ -79,6 +80,7 @@ export default {
 | `publishedAssets` | Data files to copy as they are; images are always copied from included folders |
 | `redirects` | A JSON file with a `redirects` map of old to new page paths |
 | `htmlPages` | Lists `.html` files by title without copying them |
+| `seo` | Enables the SEO preset: emits `<name>-routes.json`, `robots.txt`, `llms.txt`, `sitemap.xml` (only when `indexing: true`), and runs build-time SEO lint checks |
 
 Paths are relative to the config file. Export a list to build several collections. `GITHUB_TOKEN` is
 sent only to GitHub, for directives that read from a repository.
