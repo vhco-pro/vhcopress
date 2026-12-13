@@ -20,7 +20,7 @@
   margin-top: 0;
 }
 
-/* A heading reached through an anchor lands clear of the host's fixed header (--docs-header-height). */
+/* A heading reached through an anchor lands clear of the header that stays on screen (--docs-header-height). */
 .docs-main .markdown-content :is(h1, h2, h3, h4, h5, h6) {
   scroll-margin-top: calc(var(--docs-header-height, 0rem) + 5rem);
 }

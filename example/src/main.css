@@ -4,6 +4,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The example header is h-14 and sticks to the top. */
+:root { --docs-header-height: 3.5rem; }
+
 :root {
   --background: #fff; --foreground: #0f172a; --muted: #f1f5f9; --muted-foreground: #475569; --primary: #2563eb;
   --accent: #e2e8f0; --accent-foreground: #0f172a; --border: #cbd5e1; --input: #cbd5e1; --ring: #2563eb;

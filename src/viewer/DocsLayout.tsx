@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useLayoutEffect, useMemo } from 'react';
 import { Menu, List } from 'lucide-react';
+import { cn } from '../renderer/cn.ts';
 import { Button } from './Button.tsx';
 import { pathInCollection, useDocsIndex, type DocsCollection } from './docsCollection.ts';
 import { DocsSidebar } from './DocsSidebar.tsx';
@@ -108,7 +109,12 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
 
   return (
     <div className="min-h-screen bg-background">
-      {header}
+      {/* A header passed here stays in the page flow and sticks to the top, so the
+          columns start below it at whatever height it has. --docs-header-height only
+          places what must clear it while scrolling: the sticky panes, the mobile docs
+          bar and anchored headings. A host that fixes its own header outside the
+          viewer passes no header, and the columns clear it by that variable instead. */}
+      {header && <div className="docs-layout-header sticky top-0 z-40">{header}</div>}
       {/* Mobile Navigation Bar - visible below lg breakpoint */}
       <div className="lg:hidden fixed top-[calc(var(--docs-header-height,0rem)+0.5rem)] left-0 right-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border/40 px-4 py-2 flex items-center justify-between gap-2">
         <Button
@@ -142,7 +148,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       </Sheet>
 
       {/* Main Content Area - Three Column Layout */}
-      <div className="flex pb-8 pt-[calc(var(--docs-header-height,0rem)+2rem)]">
+      <div className={cn('flex pb-8', header ? 'pt-8' : 'pt-[calc(var(--docs-header-height,0rem)+2rem)]')}>
         
         {/* Left Sidebar - Docs Navigation Tree (desktop only; resizable and collapsible) */}
         <DocsPane config={SIDEBAR_PANE} id="docs-sidebar" label="navigation sidebar" className="hidden lg:flex">

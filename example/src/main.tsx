@@ -44,7 +44,7 @@ function App() {
   const [theme, setTheme] = useState<DocsTheme>('light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
   const header = (
-    <header className="flex items-center justify-between border-b border-border px-6 py-3 text-foreground">
+    <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">
       <Link to="/docs">Example documentation</Link>
       <button type="button" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>Switch theme</button>
     </header>

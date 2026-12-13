@@ -39,6 +39,23 @@ describe('the documentation page', () => {
     expect(screen.getByText('Host footer')).toBeInTheDocument();
   });
 
+  it('keeps a host header in the page flow and adds no second header offset', async () => {
+    const { container } = open('/docs/start', {}, { header: <p>Host header</p> });
+    expect(await screen.findByRole('heading', { name: 'Start' })).toBeInTheDocument();
+    const slot = screen.getByText('Host header').parentElement!;
+    expect(slot).toHaveClass('docs-layout-header', 'sticky', 'top-0');
+    const columns = container.querySelector('main.docs-main')!.parentElement!;
+    expect(columns.className).not.toContain('--docs-header-height');
+  });
+
+  it('clears a header the host fixes outside the viewer by --docs-header-height', async () => {
+    const { container } = open('/docs/start');
+    expect(await screen.findByRole('heading', { name: 'Start' })).toBeInTheDocument();
+    expect(container.querySelector('.docs-layout-header')).toBeNull();
+    const columns = container.querySelector('main.docs-main')!.parentElement!;
+    expect(columns).toHaveClass('pt-[calc(var(--docs-header-height,0rem)+2rem)]');
+  });
+
   it('goes to the page that replaced the requested one', async () => {
     replies['/docs-redirects.json'] = JSON.stringify({ old: 'start' });
     open('/docs/old');
