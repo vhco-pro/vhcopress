@@ -58,3 +58,34 @@ test('a long token wraps at phone width instead of widening the page', async ({ 
     expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
   }
 });
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`the header is counted once at ${viewport.width}px wide and an anchor lands just below it`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/docs/guides/configure');
+    const heading = page.getByRole('heading', { level: 1, name: 'Configure the server' });
+    await expect(heading).toBeVisible();
+    const headerBottom = await page.locator('header').evaluate(element => element.getBoundingClientRect().bottom);
+    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(headerBottom).toBe(3.5 * rem);
+    // The columns start 2rem below the header, counted once; the article adds its own spacing inside them.
+    const columnsTop = await page.locator('main.docs-main').evaluate(element => element.getBoundingClientRect().top);
+    expect(columnsTop).toBe(headerBottom + 2 * rem);
+    // The example page is short; room below it lets the heading scroll to the top.
+    await page.locator('main.docs-main').evaluate(element => { element.style.paddingBottom = '200vh'; });
+    if (viewport.width >= 1024) {
+      const paneTop = await page.locator('#docs-sidebar').evaluate(element => element.getBoundingClientRect().top);
+      expect(paneTop).toBe(columnsTop);
+      await page.locator('#docs-toc').getByRole('button', { name: 'Name the environment' }).click();
+    } else {
+      await page.getByRole('button', { name: 'On this page' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Name the environment' }).click();
+    }
+    // A CSS locator: on a phone the open sheet hides the page from the accessibility tree.
+    const target = page.locator('.markdown-content h2', { hasText: 'Name the environment' });
+    // Clear of the header and, at phone width, the docs bar below it; never far below either.
+    const gap = viewport.width >= 1024 ? 1 * rem : 5 * rem;
+    await expect.poll(() => target.evaluate(element => Math.round(element.getBoundingClientRect().top))).toBe(Math.round(headerBottom + gap));
+    expect(await page.locator('header').evaluate(element => element.getBoundingClientRect().top)).toBe(0);
+  });
+}

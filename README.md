@@ -54,7 +54,14 @@ Import the stylesheet after Tailwind CSS 4, in the file that defines your colour
 
 The tokens are `background`, `foreground`, `muted`, `muted-foreground`, `primary`, `accent`,
 `accent-foreground`, `border`, `input` and `ring`. Put the `dark` class on the root element when
-`theme` is `dark`. With a fixed header, set `--docs-header-height` to its height.
+`theme` is `dark`. Set `--docs-header-height` to the height of your header. The viewer keeps its
+panes, its phone navigation bar and every heading reached through a link that far from the top of
+the window.
+
+Pass your header as the environment's `header` and the viewer places it at the top of the page and
+keeps it there while the page scrolls. The columns start below it at its real height. Leave the
+header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
+`header`, and the viewer starts its columns `--docs-header-height` below the top.
 
 ## Build a collection
 
