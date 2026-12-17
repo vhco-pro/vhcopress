@@ -14,6 +14,14 @@ describe('mermaidConfig', () => {
     }
   });
 
+  it('uses the original gradient stroke in the classic style', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const config = mermaidConfig(mode, true);
+      expect(config.themeCSS).toContain('stroke:url(#vhcopress-mermaid-gradient) #6366f1');
+      expect(config.securityLevel).toBe('strict');
+    }
+  });
+
   it('keeps strict sanitization in both modes', () => {
     expect(mermaidConfig('dark').securityLevel).toBe('strict');
     expect(mermaidConfig('light').securityLevel).toBe('strict');

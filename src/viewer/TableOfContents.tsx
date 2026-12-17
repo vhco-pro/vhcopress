@@ -1,5 +1,6 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 
+import { Menu } from 'lucide-react';
 import { useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { headingId } from '../shared.ts';
@@ -23,7 +24,8 @@ interface TableOfContentsProps {
 }
 
 export function TableOfContents({ content, className, headerAction, resizeHandle, hideHeader = false }: TableOfContentsProps) {
-  const { location } = useDocsEnvironment();
+  const { location, outline } = useDocsEnvironment();
+  const classic = outline?.style === 'classic';
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeId, setActiveId] = useState<string>('');
   const [isManualScroll, setIsManualScroll] = useState(false);
@@ -151,43 +153,56 @@ export function TableOfContents({ content, className, headerAction, resizeHandle
   }
 
   const activeRow = headings.findIndex(heading => heading.id === activeId);
+  const links = (
+    <ul
+      className={classic ? 'space-y-1 pl-3' : 'docs-outline-list'}
+      data-active={!classic && activeRow >= 0 ? '' : undefined}
+      style={classic ? undefined : { '--docs-outline-active-row': activeRow } as CSSProperties}
+    >
+      {headings.map((heading) => {
+        const isActive = activeId === heading.id;
+        const indent = classic ? (heading.level - 1) * 0.75 : 1 + Math.max(0, heading.level - 2) * 0.65;
+        return (
+          <li key={heading.id}>
+            <button
+              onClick={() => scrollToHeading(heading.id)}
+              aria-current={isActive ? 'location' : undefined}
+              className={classic
+                ? cn('w-full text-left text-sm py-1.5 rounded-md transition-colors text-muted-foreground hover:text-foreground', isActive && 'text-foreground font-medium')
+                : 'docs-outline-link'}
+              title={heading.text}
+              style={{ paddingInlineStart: `${indent}rem` }}
+            >
+              {heading.text}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
-    <nav aria-label="On this page" className={cn('docs-outline', className)}>
+    <nav aria-label="On this page" className={cn(classic ? 'px-4 pb-4' : 'docs-outline', className)}>
       {/* Pinned while a long outline scrolls. */}
       {!hideHeader && (
-        <div className="docs-outline-heading">
-          <h2 className="min-w-0 flex-1 text-[1rem] font-semibold text-foreground">
+        <div className={classic
+          ? 'sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-background px-4 pb-3 pt-4'
+          : 'docs-outline-heading'}>
+          <h2 className={classic
+            ? 'flex min-h-9 min-w-0 flex-1 items-center gap-2 px-3 text-sm font-semibold text-foreground'
+            : 'min-w-0 flex-1 text-[1rem] font-semibold text-foreground'}>
+            {classic && <Menu className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
             <span className="truncate">On this page</span>
           </h2>
           {headerAction}
         </div>
       )}
-      <div className="docs-outline-track">
-        {headings.length > 0 && resizeHandle}
-        <ul
-          className="docs-outline-list"
-          data-active={activeRow >= 0 ? '' : undefined}
-          style={{ '--docs-outline-active-row': activeRow } as CSSProperties}
-        >
-          {headings.map((heading) => {
-            const isActive = activeId === heading.id;
-            return (
-              <li key={heading.id}>
-                <button
-                  onClick={() => scrollToHeading(heading.id)}
-                  aria-current={isActive ? 'location' : undefined}
-                  className="docs-outline-link"
-                  title={heading.text}
-                  style={{ paddingInlineStart: `${1 + Math.max(0, heading.level - 2) * 0.65}rem` }}
-                >
-                  {heading.text}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      {classic ? links : (
+        <div className="docs-outline-track">
+          {headings.length > 0 && resizeHandle}
+          {links}
+        </div>
+      )}
     </nav>
   );
 }

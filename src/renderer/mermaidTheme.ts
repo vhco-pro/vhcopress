@@ -4,6 +4,12 @@ import type { MermaidConfig } from 'mermaid';
 
 export type MermaidThemeMode = 'light' | 'dark';
 
+/**
+ * Placeholder gradient id referenced from the theme CSS. Mermaid's config is global, so the id
+ * cannot be made unique per diagram there; withBrandGradient() rewrites it per rendered SVG.
+ */
+const GRADIENT_ID = 'vhcopress-mermaid-gradient';
+
 const FONT_FAMILY = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 interface Palette {
@@ -57,8 +63,30 @@ const PALETTES: Record<MermaidThemeMode, Palette> = {
   },
 };
 
-function themeCss(c: Palette): string {
+const CLASSIC_PALETTES: Record<MermaidThemeMode, Palette> = {
+  dark: {
+    ...PALETTES.dark,
+    node: '#0b1324',
+    mutedText: '#94a3b8',
+    line: '#6366f1',
+    nodeBorder: '#6366f1',
+    softLine: '#475569',
+    labelBackground: '#0b1324',
+  },
+  light: {
+    ...PALETTES.light,
+    line: '#6366f1',
+    nodeBorder: '#6366f1',
+    softLine: '#94a3b8',
+  },
+};
+
+function themeCss(c: Palette, classic: boolean): string {
+  const gradientStroke = classic
+    ? `.node rect,.node polygon,.node circle,.node path,rect.actor{stroke:url(#${GRADIENT_ID}) ${c.line}!important;stroke-width:1.6px!important}`
+    : '';
   return `
+    ${gradientStroke}
     .node rect,rect.actor{rx:10px;ry:10px}
     .cluster rect{rx:14px;ry:14px;stroke-dasharray:5 4;stroke-width:1px!important}
     .cluster-label,.cluster-label span,.cluster text{font-weight:600;letter-spacing:.04em;font-size:12.5px!important;fill:${c.clusterText}!important;color:${c.clusterText}!important}
@@ -72,8 +100,8 @@ function themeCss(c: Palette): string {
 /**
  * Solid nodes and dashed group panels, with a palette for each theme.
  */
-export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
-  const c = PALETTES[mode];
+export function mermaidConfig(mode: MermaidThemeMode, classic = false): MermaidConfig {
+  const c = (classic ? CLASSIC_PALETTES : PALETTES)[mode];
   return {
     startOnLoad: false,
     // 'strict' sanitizes rendered HTML and disallows click-handlers/script in diagram
@@ -120,6 +148,25 @@ export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
       activationBorderColor: c.activation,
       sequenceNumberColor: c.node,
     },
-    themeCSS: themeCss(c),
+    themeCSS: themeCss(c, classic),
   };
+}
+
+/**
+ * Adds the brand gradient definition to a rendered diagram and points the theme CSS at it.
+ * The gradient id is made unique per diagram so several diagrams on one page never share a
+ * definition that a hidden or unmounted sibling owns. The theme CSS carries a solid fallback
+ * colour, so a diagram still gets a border if the definition is ever missing.
+ */
+export function withBrandGradient(svg: string, diagramId: string): string {
+  const gradientId = `${GRADIENT_ID}-${diagramId}`;
+  const defs =
+    `<defs><linearGradient id="${gradientId}" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1">` +
+    '<stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/>' +
+    '</linearGradient></defs>';
+  // Match the bare fragment, not the whole url(): Mermaid's CSS pass may quote the reference
+  // (url("#id")), and a reference that misses its definition paints no border at all.
+  return svg
+    .replaceAll(`#${GRADIENT_ID}`, `#${gradientId}`)
+    .replace(/(<svg[^>]*>)/, `$1${defs}`);
 }

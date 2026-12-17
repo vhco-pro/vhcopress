@@ -12,9 +12,9 @@ import userEvent from '@testing-library/user-event';
 import { DocsPane } from '../../src/viewer/DocsPane.tsx';
 import { SIDEBAR_PANE, TOC_PANE } from '../../src/viewer/docsPanes.ts';
 
-function renderPane(config = SIDEBAR_PANE, label = 'navigation sidebar') {
+function renderPane(config = SIDEBAR_PANE, label = 'navigation sidebar', resizeOnRail?: boolean) {
   return render(
-    <DocsPane config={config} id="pane" label={label}>
+    <DocsPane config={config} id="pane" label={label} resizeOnRail={resizeOnRail}>
       {(collapseButton, resizeHandle) => (
         <div data-testid="pane-header">
           {collapseButton}
@@ -75,6 +75,14 @@ describe('DocsPane', () => {
     expect(screen.getByTestId('pane-header')).toContainElement(resizeHandle);
     expect(resizeHandle).toHaveAttribute('aria-valuenow', '256');
     expect(JSON.parse(localStorage.getItem('docs-toc-pane') ?? '{}')).toEqual({ width: 256, collapsed: false });
+  });
+
+  it('uses the pane edge and divider for the classic outline', () => {
+    renderPane(TOC_PANE, 'table of contents', false);
+    const resizeHandle = screen.getByRole('separator', { name: 'Resize table of contents' });
+    expect(screen.getByTestId('pane-header')).not.toContainElement(resizeHandle);
+    expect(screen.getByRole('complementary', { name: 'table of contents' })).toHaveClass('border-l');
+    expect(resizeHandle).toHaveClass('-left-1.5');
   });
 
   it('seats the collapse button inside the body it is handed to, not in a row of its own', () => {

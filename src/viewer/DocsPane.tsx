@@ -118,11 +118,13 @@ interface DocsPaneProps {
   label: string;
   /** Breakpoint visibility, e.g. `hidden lg:flex`. Below it the mobile Sheet takes over. */
   className?: string;
+  /** Place the resize control in the pane body instead of along its outer edge. */
+  resizeOnRail?: boolean;
   /**
    * Renders the pane body. It receives the collapse button so the body can seat
    * it in its own header row (beside the search box, beside "On this page")
-   * instead of the pane spending a row of its own on one icon. The right pane
-   * also passes its resize handle so the outline can seat it over its rail.
+   * instead of the pane spending a row of its own on one icon. A pane with
+   * `resizeOnRail` also passes the resize handle to seat over the rail.
    */
   children: (collapseButton: ReactNode, resizeHandle: ReactNode) => ReactNode;
 }
@@ -141,9 +143,10 @@ const TOGGLE_BUTTON_CLASS =
  * The pane only owns its own width. The centre column is `flex-1`, so whatever
  * a pane gives up by narrowing or collapsing goes straight to the content.
  */
-export function DocsPane({ config, id, label, className, children }: DocsPaneProps) {
+export function DocsPane({ config, id, label, className, resizeOnRail = config.side === 'right', children }: DocsPaneProps) {
   const pane = useDocsPane(config);
   const isLeft = config.side === 'left';
+  const edgeClass = isLeft ? 'border-r' : 'border-l';
   const contentId = `${id}-content`;
 
   const CollapseIcon = isLeft ? PanelLeftClose : PanelRightClose;
@@ -189,10 +192,10 @@ export function DocsPane({ config, id, label, className, children }: DocsPanePro
       {...pane.handleProps}
       className={cn(
         'group absolute inset-y-0 z-10 cursor-col-resize touch-none select-none outline-none',
-        isLeft ? 'w-3 -right-1.5' : 'docs-outline-resize',
+        resizeOnRail ? 'docs-outline-resize' : cn('w-3', isLeft ? '-right-1.5' : '-left-1.5'),
       )}
     >
-      {isLeft && (
+      {!resizeOnRail && (
         <span
           aria-hidden="true"
           className={cn(
@@ -212,7 +215,7 @@ export function DocsPane({ config, id, label, className, children }: DocsPanePro
       style={pane.collapsed ? undefined : { width: pane.width }}
       className={cn(
         'relative shrink-0 flex-col sticky top-[var(--docs-header-height,0rem)] h-[calc(100vh-var(--docs-header-height,0rem))]',
-        isLeft && 'border-r border-border/40 bg-background/50',
+        !resizeOnRail && cn(edgeClass, 'border-border/40 bg-background/50'),
         pane.collapsed && 'w-12',
         // Animate collapse/expand, but follow the pointer 1:1 while dragging.
         !pane.dragging && 'transition-[width] duration-300 ease-out',
@@ -239,10 +242,10 @@ export function DocsPane({ config, id, label, className, children }: DocsPanePro
       )}
 
       <div id={contentId} hidden={pane.collapsed} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-        {children(collapseButton, isLeft ? null : resizeHandle)}
+        {children(collapseButton, resizeOnRail ? resizeHandle : null)}
       </div>
 
-      {isLeft && resizeHandle}
+      {!resizeOnRail && resizeHandle}
     </aside>
   );
 }

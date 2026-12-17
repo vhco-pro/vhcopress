@@ -193,7 +193,7 @@ button.docs-nav-tint:hover {
 }
 
 /* Three soft highlights sit over the page surface. Hosts can override the canvas. */
-:is(.docs-diagram, .docs-diagram-surface) {
+.docs-diagram-canvas {
   --docs-diagram-highlight-left: rgb(63 112 185 / 9%);
   --docs-diagram-highlight-right: rgb(81 115 189 / 8%);
   --docs-diagram-highlight-bottom: rgb(65 99 170 / 7%);
@@ -204,14 +204,14 @@ button.docs-nav-tint:hover {
     radial-gradient(ellipse 72% 95% at 56% 100%, var(--docs-diagram-highlight-bottom), transparent 74%));
 }
 
-.dark :is(.docs-diagram, .docs-diagram-surface) {
+.dark .docs-diagram-canvas {
   --docs-diagram-violet-tint: rgb(87 59 124 / 24%);
   --docs-diagram-highlight-left: rgb(70 99 143 / 23%);
   --docs-diagram-highlight-right: var(--docs-diagram-violet-tint);
   --docs-diagram-highlight-bottom: rgb(49 79 133 / 19%);
 }
 
-.dark :is(.docs-diagram, .docs-diagram-surface)[data-docs-diagram-violet-accent='bottom'] {
+.dark .docs-diagram-canvas[data-docs-diagram-violet-accent='bottom'] {
   --docs-diagram-highlight-right: rgb(71 90 134 / 19%);
   --docs-diagram-highlight-bottom: var(--docs-diagram-violet-tint);
 }

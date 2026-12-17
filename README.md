@@ -63,9 +63,13 @@ keeps it there while the page scrolls. The columns start below it at its real he
 header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
 `header`, and the viewer starts its columns `--docs-header-height` below the top.
 
-Dark Mermaid diagrams place the violet highlight in the top-right corner by default.
-Set `diagrams: { violetAccent: 'bottom' }` in the `DocsEnvironmentProvider` value to place it at
-the bottom. Both the inline diagram and the enlarged view follow this setting.
+The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
+the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.
+
+Mermaid defaults to the `canvas` style with solid nodes and a top-right violet highlight in dark
+mode. Set `diagrams: { violetAccent: 'bottom' }` to move that highlight, or
+`diagrams: { style: 'classic' }` to use the original gradient node borders. Both settings apply
+to inline and enlarged diagrams.
 
 Set `articleHeader: {}` on a viewer collection to show the article summary, its frontmatter
 `updated` date, and actions to copy or view the Markdown. Set `articleHeader.agentSetupPath`
