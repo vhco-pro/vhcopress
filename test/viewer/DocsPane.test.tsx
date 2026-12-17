@@ -15,9 +15,10 @@ import { SIDEBAR_PANE, TOC_PANE } from '../../src/viewer/docsPanes.ts';
 function renderPane(config = SIDEBAR_PANE, label = 'navigation sidebar') {
   return render(
     <DocsPane config={config} id="pane" label={label}>
-      {(collapseButton) => (
+      {(collapseButton, resizeHandle) => (
         <div data-testid="pane-header">
           {collapseButton}
+          {resizeHandle}
           <p>pane body</p>
         </div>
       )}
@@ -70,7 +71,9 @@ describe('DocsPane', () => {
     expect(expand).toHaveAttribute('aria-expanded', 'false');
     await user.click(expand);
     expect(screen.getByText('pane body')).toBeVisible();
-    expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', '256');
+    const resizeHandle = screen.getByRole('separator', { name: 'Resize table of contents' });
+    expect(screen.getByTestId('pane-header')).toContainElement(resizeHandle);
+    expect(resizeHandle).toHaveAttribute('aria-valuenow', '256');
     expect(JSON.parse(localStorage.getItem('docs-toc-pane') ?? '{}')).toEqual({ width: 256, collapsed: false });
   });
 

@@ -89,3 +89,47 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     expect(await page.locator('header').evaluate(element => element.getBoundingClientRect().top)).toBe(0);
   });
 }
+
+test('dragging the outline rail resizes the table of contents', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/docs/guides/start');
+  const outline = page.locator('#docs-toc');
+  const handle = outline.getByRole('separator', { name: 'Resize table of contents' });
+  await expect(handle).toBeVisible();
+
+  const point = await outline.locator('.docs-outline-list').evaluate(list => {
+    const rail = list.getBoundingClientRect();
+    return { x: rail.left + 0.5, y: rail.top + rail.height / 2 };
+  });
+  const control = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('aria-label'), point);
+  expect(control).toBe('Resize table of contents');
+
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await page.mouse.move(point.x - 48, point.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow', '304');
+  await expect(outline).toHaveCSS('width', '304px');
+});
+
+test('article metadata and Markdown actions use the current document', async ({ context, page }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/docs/guides/start');
+  const actions = page.locator('.docs-article-actions');
+  await expect(actions.locator('time')).toHaveAttribute('datetime', '2026-12-17');
+
+  await actions.getByRole('button', { name: 'Copy as Markdown' }).click();
+  await expect(page.locator('.docs-article-header').getByRole('status')).toHaveText('Markdown copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('# Get started');
+
+  await actions.getByRole('button', { name: 'View as Markdown' }).click();
+  const source = page.getByRole('dialog', { name: 'Markdown source' });
+  await expect(source.locator('pre')).toContainText('flowchart LR');
+  await page.keyboard.press('Escape');
+  await expect(source).toBeHidden();
+
+  await actions.getByRole('link', { name: 'Agent setup' }).click();
+  await expect(page.getByRole('heading', { name: 'Agent setup', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Configure the server', exact: true }).click();
+  await expect(actions.locator('time')).toHaveAttribute('datetime', '2026-12-12');
+});

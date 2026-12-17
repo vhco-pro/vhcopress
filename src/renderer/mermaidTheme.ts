@@ -4,12 +4,6 @@ import type { MermaidConfig } from 'mermaid';
 
 export type MermaidThemeMode = 'light' | 'dark';
 
-/**
- * Placeholder gradient id referenced from the theme CSS. Mermaid's config is global, so the id
- * cannot be made unique per diagram there; withBrandGradient() rewrites it per rendered SVG.
- */
-const GRADIENT_ID = 'vhcopress-mermaid-gradient';
-
 const FONT_FAMILY = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 interface Palette {
@@ -17,6 +11,7 @@ interface Palette {
   text: string;
   mutedText: string;
   line: string;
+  nodeBorder: string;
   softLine: string;
   cluster: string;
   clusterBorder: string;
@@ -28,18 +23,19 @@ interface Palette {
 }
 
 // Light mode gets real light values and dark mode sits beside it: the diagram is
-// drawn on the page's own surface, so one palette cannot serve both.
+// drawn on a themed surface, so one palette cannot serve both.
 const PALETTES: Record<MermaidThemeMode, Palette> = {
   dark: {
-    node: '#0b1324',
+    node: '#111e37',
     text: '#e2e8f0',
-    mutedText: '#94a3b8',
-    line: '#6366f1',
-    softLine: '#475569',
+    mutedText: '#b5c2d4',
+    line: '#a6b4c9',
+    nodeBorder: '#617ca4',
+    softLine: '#6f7e95',
     cluster: 'rgba(56,189,248,0.045)',
     clusterBorder: 'rgba(148,163,184,0.28)',
     clusterText: '#67e8f9',
-    labelBackground: '#0b1324',
+    labelBackground: '#111e37',
     note: 'rgba(168,85,247,0.14)',
     noteBorder: 'rgba(168,85,247,0.55)',
     activation: '#22d3ee',
@@ -48,8 +44,9 @@ const PALETTES: Record<MermaidThemeMode, Palette> = {
     node: '#ffffff',
     text: '#0f172a',
     mutedText: '#475569',
-    line: '#6366f1',
-    softLine: '#94a3b8',
+    line: '#4d617a',
+    nodeBorder: '#8295ad',
+    softLine: '#70859f',
     cluster: 'rgba(99,102,241,0.045)',
     clusterBorder: 'rgba(100,116,139,0.35)',
     clusterText: '#4f46e5',
@@ -62,7 +59,6 @@ const PALETTES: Record<MermaidThemeMode, Palette> = {
 
 function themeCss(c: Palette): string {
   return `
-    .node rect,.node polygon,.node circle,.node path,rect.actor{stroke:url(#${GRADIENT_ID}) ${c.line}!important;stroke-width:1.6px!important}
     .node rect,rect.actor{rx:10px;ry:10px}
     .cluster rect{rx:14px;ry:14px;stroke-dasharray:5 4;stroke-width:1px!important}
     .cluster-label,.cluster-label span,.cluster text{font-weight:600;letter-spacing:.04em;font-size:12.5px!important;fill:${c.clusterText}!important;color:${c.clusterText}!important}
@@ -74,8 +70,7 @@ function themeCss(c: Palette): string {
 }
 
 /**
- * The house style for Mermaid diagrams: glass nodes with the brand gradient border,
- * dashed group panels, and the app's own font, paired for light and dark.
+ * Solid nodes and dashed group panels, with a palette for each theme.
  */
 export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
   const c = PALETTES[mode];
@@ -97,19 +92,19 @@ export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
       background: 'transparent',
       primaryColor: c.node,
       primaryTextColor: c.text,
-      primaryBorderColor: c.line,
+      primaryBorderColor: c.nodeBorder,
       lineColor: c.line,
       secondaryColor: c.node,
       tertiaryColor: c.node,
       mainBkg: c.node,
-      nodeBorder: c.line,
+      nodeBorder: c.nodeBorder,
       textColor: c.text,
       clusterBkg: c.cluster,
       clusterBorder: c.clusterBorder,
       titleColor: c.clusterText,
       edgeLabelBackground: c.labelBackground,
       actorBkg: c.node,
-      actorBorder: c.line,
+      actorBorder: c.nodeBorder,
       actorTextColor: c.text,
       actorLineColor: c.softLine,
       signalColor: c.line,
@@ -127,23 +122,4 @@ export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
     },
     themeCSS: themeCss(c),
   };
-}
-
-/**
- * Adds the brand gradient definition to a rendered diagram and points the theme CSS at it.
- * The gradient id is made unique per diagram so several diagrams on one page never share a
- * definition that a hidden or unmounted sibling owns. The theme CSS carries a solid fallback
- * colour, so a diagram still gets a border if the definition is ever missing.
- */
-export function withBrandGradient(svg: string, diagramId: string): string {
-  const gradientId = `${GRADIENT_ID}-${diagramId}`;
-  const defs =
-    `<defs><linearGradient id="${gradientId}" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1">` +
-    '<stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/>' +
-    '</linearGradient></defs>';
-  // Match the bare fragment, not the whole url(): Mermaid's CSS pass may quote the reference
-  // (url("#id")), and a reference that misses its definition paints no border at all.
-  return svg
-    .replaceAll(`#${GRADIENT_ID}`, `#${gradientId}`)
-    .replace(/(<svg[^>]*>)/, `$1${defs}`);
 }

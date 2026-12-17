@@ -9,6 +9,8 @@ import type { Brand } from './brands.ts';
 export interface DocsCodeBlockPresentation { style?: 'framed' | 'classic'; tone?: 'default' | 'deep' }
 /** How Markdown tables look. `framed` applies when a host sets nothing; `open` drops the frame and keeps the tinted header as a band. */
 export interface DocsTablePresentation { style?: 'framed' | 'open' }
+/** Where the violet highlight appears on a dark Mermaid canvas. Defaults to `top-right`. */
+export interface DocsDiagramPresentation { violetAccent?: 'top-right' | 'bottom' }
 export type DocsTheme = 'light' | 'dark';
 /** The page the host shows. `pathname` leaves out the base path; `key` changes on every navigation. */
 export interface DocsLocation { pathname: string; hash: string; key?: string }
@@ -42,6 +44,7 @@ export interface DocsEnvironment {
   files?: Record<string, string>;
   codeBlocks?: DocsCodeBlockPresentation;
   tables?: DocsTablePresentation;
+  diagrams?: DocsDiagramPresentation;
 }
 
 function withBase(basePath: string, url: string): string {

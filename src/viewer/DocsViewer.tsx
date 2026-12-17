@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { DocsIndex } from './DocsIndex.tsx';
 import { pathInCollection, useDocsIndex, findDirectory, type DocsCollection } from './docsCollection.ts';
 import { DocsLayout } from './DocsLayout.tsx';
+import { ArticleHeader } from './ArticleHeader.tsx';
 import { DocAnchorScroll } from './DocAnchorScroll.tsx';
 import { Skeleton } from './Skeleton.tsx';
 import { AlertCircle } from 'lucide-react';
@@ -69,7 +70,7 @@ export function DocsViewer({ collection, renderPath }: DocsViewerProps) {
       for (const candidate of ordered) {
         const response = await fetch(assetUrl(`${docsBase}/${candidate.path}`));
         if (response.ok && !isHtmlFallback(response)) {
-          return { content: await response.text(), isDirectoryPage: candidate.directory };
+          return { content: await response.text(), path: candidate.path, isDirectoryPage: candidate.directory };
         }
       }
       throw new Error('Document not found');
@@ -128,10 +129,21 @@ export function DocsViewer({ collection, renderPath }: DocsViewerProps) {
     </DocsIndex>;
   }
 
+  const entry = docData && index?.flat[docData.path];
+  const articleHeader = collection.articleHeader && docData && (
+    <ArticleHeader
+      key={docData.path}
+      content={content}
+      description={entry?.description}
+      updated={entry?.updated}
+      agentSetupPath={collection.articleHeader.agentSetupPath}
+    />
+  );
   return (
     <DocsLayout collection={collection}>
       <MarkdownRenderer
         className="docs-article"
+        afterTitle={articleHeader}
         content={content}
         trustedHtml={collection.trustedHtml}
         showMetadata={collection.showMetadata}

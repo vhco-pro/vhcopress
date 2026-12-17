@@ -204,7 +204,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         
         {/* Right Sidebar - Table of Contents (desktop only; resizable and collapsible) */}
         {!homepage && <DocsPane config={TOC_PANE} id="docs-toc" label="table of contents" className="hidden xl:flex">
-          {(collapseButton) => <TableOfContents headerAction={collapseButton} />}
+          {(collapseButton, resizeHandle) => <TableOfContents headerAction={collapseButton} resizeHandle={resizeHandle} />}
         </DocsPane>}
       </div>
       

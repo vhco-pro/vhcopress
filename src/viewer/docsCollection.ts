@@ -37,6 +37,8 @@ export interface DocsCollection {
   trustedHtml?: boolean;
   /** Shows each page's frontmatter as a table. */
   showMetadata?: boolean;
+  /** Shows date and Markdown actions on articles. Agent setup links to an optional host guide. */
+  articleHeader?: { agentSetupPath?: string };
   /** Map of old to new page paths; `<docsBase>-redirects.json` by default. */
   redirectsFile?: string;
   /** Optional SEO configuration; enables client-side head sync on SPA route transitions. */

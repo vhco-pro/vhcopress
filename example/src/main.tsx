@@ -8,6 +8,7 @@ import { DocsIndex, DocsViewer, type DocsCollection } from 'vhcopress/viewer';
 
 const docs: DocsCollection = {
   id: 'docs', docsBase: '/docs', indexFile: '/docs-index.json', searchIndexFile: '/docs-search-index.json',
+  articleHeader: { agentSetupPath: '/docs/guides/agent-setup' },
   title: 'Example documentation', description: 'A small site built with vhcopress.', trustedHtml: true,
 };
 
@@ -41,7 +42,7 @@ function Link({ to, onClick, ...props }: DocsLinkProps) {
 
 function App() {
   const { location, navigate } = useBrowserLocation();
-  const [theme, setTheme] = useState<DocsTheme>('light');
+  const [theme, setTheme] = useState<DocsTheme>(() => new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
   const header = (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">

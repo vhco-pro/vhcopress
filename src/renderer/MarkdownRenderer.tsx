@@ -3,6 +3,7 @@
 import { Children, isValidElement, useCallback, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import ReactMarkdown, { type Options as MarkdownOptions } from 'react-markdown';
+import type { Root } from 'hast';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
@@ -61,6 +62,8 @@ export interface MarkdownRendererProps {
   className?: string;
   // Generated overviews own the page title; authored context retains its other headings.
   hideTitle?: boolean;
+  /** Article controls inserted after the opening title, before the document body. */
+  afterTitle?: ReactNode;
   enableCallouts?: boolean;
   enableCodeGroups?: boolean;
   enableMermaid?: boolean;
@@ -92,10 +95,22 @@ type RehypePlugins = NonNullable<MarkdownOptions['rehypePlugins']>;
 const trustedRehypePlugins: RehypePlugins = [rehypeRaw];
 const untrustedRehypePlugins: RehypePlugins = [rehypeRaw, [rehypeSanitize, untrustedHtmlSchema]];
 
+function placeAfterTitle() {
+  return (tree: Root) => {
+    const first = tree.children.findIndex(node => node.type === 'element');
+    const opening = tree.children[first];
+    const position = opening?.type === 'element' && opening.tagName === 'h1' ? first + 1 : 0;
+    tree.children.splice(position, 0, {
+      type: 'element', tagName: 'vhcopress-after-title', properties: {}, children: [],
+    });
+  };
+}
+
 export function MarkdownRenderer({
   content,
   className,
   hideTitle = false,
+  afterTitle,
   brandLogos = 'permitted',
   enableCallouts = true,
   enableCodeGroups = true,
@@ -197,6 +212,7 @@ export function MarkdownRenderer({
     };
 
     return {
+      'vhcopress-after-title': () => afterTitle,
       // Headings with IDs for anchor links and TOC
       h1: (props: MarkdownHeadingProps) => hideTitle ? null : heading('h1', props),
       h2: (props: MarkdownHeadingProps) => heading('h2', props),
@@ -421,13 +437,14 @@ export function MarkdownRenderer({
         </div>
       ),
     };
-  }, [assetUrl, location.pathname, docPath, docsBase, Link, brands, directives, hideTitle, enableCallouts, enableCodeGroups, onLinkClick, currentDir, pageBrand, headingIcons, brandLogos]);
+  }, [assetUrl, location.pathname, docPath, docsBase, Link, brands, directives, hideTitle, afterTitle, enableCallouts, enableCodeGroups, onLinkClick, currentDir, pageBrand, headingIcons, brandLogos]);
 
   const codeRenderState = useMemo<CodeRenderState>(() => ({
     highlightedCode, copiedCodeId, setCopiedCodeId, enableMermaid,
     requestHighlight,
   }), [highlightedCode, copiedCodeId, setCopiedCodeId, enableMermaid, requestHighlight]);
 
+  const rehypePlugins = trustedHtml ? trustedRehypePlugins : untrustedRehypePlugins;
   const renderedMarkdown = useMemo(() => (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkDirectives]}
@@ -440,13 +457,13 @@ export function MarkdownRenderer({
           },
         } as unknown as Record<string, unknown>
       }
-      rehypePlugins={trustedHtml ? trustedRehypePlugins : untrustedRehypePlugins}
+      rehypePlugins={afterTitle ? [...rehypePlugins, placeAfterTitle] : rehypePlugins}
       // @ts-expect-error - react-markdown component types are complex and our custom components work correctly
       components={markdownComponents}
     >
       {markdownBody}
     </ReactMarkdown>
-  ), [markdownBody, markdownComponents, trustedHtml]);
+  ), [markdownBody, markdownComponents, rehypePlugins, afterTitle]);
 
   return (
     // Code frame presentation is CSS only: frames read it from these attributes, so frames

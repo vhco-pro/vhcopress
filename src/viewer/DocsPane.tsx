@@ -121,9 +121,10 @@ interface DocsPaneProps {
   /**
    * Renders the pane body. It receives the collapse button so the body can seat
    * it in its own header row (beside the search box, beside "On this page")
-   * instead of the pane spending a row of its own on one icon.
+   * instead of the pane spending a row of its own on one icon. The right pane
+   * also passes its resize handle so the outline can seat it over its rail.
    */
-  children: (collapseButton: ReactNode) => ReactNode;
+  children: (collapseButton: ReactNode, resizeHandle: ReactNode) => ReactNode;
 }
 
 // 36px visual, 44px hit area: the ::before extends the target without making
@@ -173,6 +174,36 @@ export function DocsPane({ config, id, label, className, children }: DocsPanePro
     </Button>
   );
 
+  const resizeHandle = !pane.collapsed && (
+    <div
+      role="separator"
+      tabIndex={0}
+      aria-label={`Resize ${label}`}
+      aria-controls={id}
+      aria-orientation="vertical"
+      aria-valuenow={pane.width}
+      aria-valuemin={config.minWidth}
+      aria-valuemax={config.maxWidth}
+      title="Drag to resize, double-click to reset"
+      data-resizing={pane.dragging ? '' : undefined}
+      {...pane.handleProps}
+      className={cn(
+        'group absolute inset-y-0 z-10 cursor-col-resize touch-none select-none outline-none',
+        isLeft ? 'w-3 -right-1.5' : 'docs-outline-resize',
+      )}
+    >
+      {isLeft && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-colors duration-200 group-hover:bg-primary/40 group-focus-visible:bg-primary',
+            pane.dragging && 'bg-primary',
+          )}
+        />
+      )}
+    </div>
+  );
+
   return (
     <aside
       id={id}
@@ -180,8 +211,8 @@ export function DocsPane({ config, id, label, className, children }: DocsPanePro
       data-collapsed={pane.collapsed ? 'true' : 'false'}
       style={pane.collapsed ? undefined : { width: pane.width }}
       className={cn(
-        'relative shrink-0 flex-col sticky top-[var(--docs-header-height,0rem)] h-[calc(100vh-var(--docs-header-height,0rem))] border-border/40 bg-background/50',
-        isLeft ? 'border-r' : 'border-l',
+        'relative shrink-0 flex-col sticky top-[var(--docs-header-height,0rem)] h-[calc(100vh-var(--docs-header-height,0rem))]',
+        isLeft && 'border-r border-border/40 bg-background/50',
         pane.collapsed && 'w-12',
         // Animate collapse/expand, but follow the pointer 1:1 while dragging.
         !pane.dragging && 'transition-[width] duration-300 ease-out',
@@ -208,36 +239,10 @@ export function DocsPane({ config, id, label, className, children }: DocsPanePro
       )}
 
       <div id={contentId} hidden={pane.collapsed} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-        {children(collapseButton)}
+        {children(collapseButton, isLeft ? null : resizeHandle)}
       </div>
 
-      {!pane.collapsed && (
-        <div
-          role="separator"
-          tabIndex={0}
-          aria-label={`Resize ${label}`}
-          aria-controls={id}
-          aria-orientation="vertical"
-          aria-valuenow={pane.width}
-          aria-valuemin={config.minWidth}
-          aria-valuemax={config.maxWidth}
-          title="Drag to resize, double-click to reset"
-          {...pane.handleProps}
-          className={cn(
-            'group absolute inset-y-0 z-10 w-3 cursor-col-resize touch-none select-none outline-none',
-            isLeft ? '-right-1.5' : '-left-1.5',
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'pointer-events-none absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-colors duration-200',
-              'group-hover:bg-primary/40 group-focus-visible:bg-primary',
-              pane.dragging ? 'bg-primary' : 'bg-transparent',
-            )}
-          />
-        </div>
-      )}
+      {isLeft && resizeHandle}
     </aside>
   );
 }
