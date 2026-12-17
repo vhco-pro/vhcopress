@@ -10,11 +10,6 @@ on:
       tag:
         description: Existing tag to publish or check again
         required: true
-  workflow_call:
-    inputs:
-      tag:
-        type: string
-        required: true
 
 permissions: {}
 

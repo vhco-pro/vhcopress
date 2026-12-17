@@ -23,6 +23,16 @@ npm install https://github.com/vhco-pro/vhcopress/releases/download/v<version>/v
 React 19 and `@tanstack/react-query` 5 are peer dependencies. `sharp` and `svgo` are optional; with
 them, the build makes images smaller.
 
+## Releases
+
+A push to `main` runs the package checks, then the shared GitVersion workflow uses the release App
+to push the next exact version tag. That tag starts the Release workflow, which checks the packaged
+example and publishes the tarball and its checksum.
+
+Configure the repository Actions variable `RELEASE_APP_CLIENT_ID` and secret
+`RELEASE_APP_PRIVATE_KEY` for the installed release App before enabling the workflow on `main`.
+To retry publication, dispatch **Release** with the existing exact `v` tag.
+
 ## Render Markdown
 
 Wrap your application once, inside your React Query provider:
