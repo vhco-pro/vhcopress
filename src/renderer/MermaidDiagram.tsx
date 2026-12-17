@@ -7,6 +7,7 @@ import { Maximize2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from './Dialog.tsx';
 import { mermaidConfig, withBrandGradient, type MermaidThemeMode } from './mermaidTheme.ts';
 
@@ -27,24 +28,39 @@ function svgNaturalWidth(svg: string): number | null {
   return viewBox ? Number(viewBox[1]) : null;
 }
 
+// Mermaid's configuration is global. Keep initialization and rendering together
+// so differently styled diagrams on the same page use their own configuration.
+let mermaidQueue = Promise.resolve();
+
+function renderMermaid(id: string, code: string, theme: MermaidThemeMode, classic: boolean): Promise<string> {
+  const render = mermaidQueue.then(async () => {
+    const mermaid = (await import('mermaid')).default;
+    mermaid.initialize(mermaidConfig(theme, classic));
+    const { svg } = await mermaid.render(id, code);
+    return classic ? withBrandGradient(svg, id) : svg;
+  });
+  mermaidQueue = render.then(() => undefined, () => undefined);
+  return render;
+}
+
 /**
  * Renders Mermaid diagram syntax as an SVG diagram using the mermaid library.
  * Used by DocsViewer for ```mermaid code blocks.
  * In inline mode: click to open an enlarged view in a modal.
  */
 export function MermaidDiagram({ code, className = '' }: MermaidDiagramProps) {
-  const { staticRender, theme } = useDocsEnvironment();
+  const { staticRender, theme, diagrams } = useDocsEnvironment();
+  const classic = diagrams?.style === 'classic';
+  const canvasClass = classic ? '' : 'docs-diagram-canvas';
+  const frameClass = classic
+    ? 'border-border/50 bg-muted/30 hover:border-primary/40 hover:bg-muted/50'
+    : 'border-border hover:border-muted-foreground/50';
   const [expandOpen, setExpandOpen] = useState(false);
   const [id] = useState(() => `mermaid-${Math.random().toString(36).slice(2, 11)}`);
 
   const { data: svg = null, isLoading: loading, error: renderError } = useQuery({
-    queryKey: ['docs-mermaid', id, code, theme],
-    queryFn: async (): Promise<string> => {
-      const mermaid = (await import('mermaid')).default;
-      mermaid.initialize(mermaidConfig(theme));
-      const result = await mermaid.render(id, code);
-      return withBrandGradient(result.svg, id);
-    },
+    queryKey: ['docs-mermaid', id, code, theme, classic],
+    queryFn: () => renderMermaid(id, code, theme, classic),
     enabled: !!code.trim(),
     staleTime: Infinity,
     gcTime: Infinity,
@@ -75,9 +91,10 @@ export function MermaidDiagram({ code, className = '' }: MermaidDiagramProps) {
         role="button"
         tabIndex={0}
         aria-label="Click to enlarge diagram"
+        data-docs-diagram-violet-accent={classic ? undefined : diagrams?.violetAccent}
         onClick={() => { setExpandOpen(true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandOpen(true); } }}
-        className={`docs-diagram group relative my-4 cursor-pointer rounded-lg border border-border/50 bg-muted/30 p-4 transition-colors hover:border-primary/40 hover:bg-muted/50 ${className}`}
+        className={`docs-diagram group relative my-4 cursor-pointer rounded-lg border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${frameClass} ${canvasClass} ${className}`}
         style={{ minHeight: 60, ...(naturalWidth ? { '--docs-diagram-width': `${naturalWidth}px` } : {}) }}
       >
         {loading || !svg ? (
@@ -98,11 +115,17 @@ export function MermaidDiagram({ code, className = '' }: MermaidDiagramProps) {
         </div>
       </div>
       <Dialog open={expandOpen} onOpenChange={setExpandOpen}>
-        <DialogContent className="max-h-[90vh] max-w-[95vw] overflow-auto p-6 pt-12">
+        <DialogContent
+          aria-describedby={undefined}
+          data-docs-diagram-violet-accent={classic ? undefined : diagrams?.violetAccent}
+          className={`docs-diagram-surface max-h-[90vh] max-w-[95vw] overflow-auto p-6 pt-12 ${canvasClass}`}
+        >
+          <DialogTitle className="sr-only">Enlarged diagram</DialogTitle>
           {expandOpen && (
             <MermaidDiagramCore
               code={code}
               theme={theme}
+              classic={classic}
               id={`${id}-enlarged`}
               className="flex min-h-[120px] justify-center [&_svg]:max-w-full [&_svg]:h-auto"
             />
@@ -114,15 +137,10 @@ export function MermaidDiagram({ code, className = '' }: MermaidDiagramProps) {
 }
 
 /** Renders the mermaid SVG. Only mounted when the enlarge dialog is open. */
-function MermaidDiagramCore({ code, id, theme, className = '' }: { code: string; id: string; theme: MermaidThemeMode; className?: string }) {
+function MermaidDiagramCore({ code, id, theme, classic, className = '' }: { code: string; id: string; theme: MermaidThemeMode; classic: boolean; className?: string }) {
   const { data: svg = null, isLoading: loading, error: renderError } = useQuery({
-    queryKey: ['docs-mermaid', id, code, theme],
-    queryFn: async (): Promise<string> => {
-      const mermaid = (await import('mermaid')).default;
-      mermaid.initialize(mermaidConfig(theme));
-      const result = await mermaid.render(id, code);
-      return withBrandGradient(result.svg, id);
-    },
+    queryKey: ['docs-mermaid', id, code, theme, classic],
+    queryFn: () => renderMermaid(id, code, theme, classic),
     enabled: !!code.trim(),
     staleTime: Infinity,
     gcTime: Infinity,

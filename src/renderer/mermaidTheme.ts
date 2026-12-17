@@ -17,6 +17,7 @@ interface Palette {
   text: string;
   mutedText: string;
   line: string;
+  nodeBorder: string;
   softLine: string;
   cluster: string;
   clusterBorder: string;
@@ -28,18 +29,19 @@ interface Palette {
 }
 
 // Light mode gets real light values and dark mode sits beside it: the diagram is
-// drawn on the page's own surface, so one palette cannot serve both.
+// drawn on a themed surface, so one palette cannot serve both.
 const PALETTES: Record<MermaidThemeMode, Palette> = {
   dark: {
-    node: '#0b1324',
+    node: '#111e37',
     text: '#e2e8f0',
-    mutedText: '#94a3b8',
-    line: '#6366f1',
-    softLine: '#475569',
+    mutedText: '#b5c2d4',
+    line: '#a6b4c9',
+    nodeBorder: '#617ca4',
+    softLine: '#6f7e95',
     cluster: 'rgba(56,189,248,0.045)',
     clusterBorder: 'rgba(148,163,184,0.28)',
     clusterText: '#67e8f9',
-    labelBackground: '#0b1324',
+    labelBackground: '#111e37',
     note: 'rgba(168,85,247,0.14)',
     noteBorder: 'rgba(168,85,247,0.55)',
     activation: '#22d3ee',
@@ -48,8 +50,9 @@ const PALETTES: Record<MermaidThemeMode, Palette> = {
     node: '#ffffff',
     text: '#0f172a',
     mutedText: '#475569',
-    line: '#6366f1',
-    softLine: '#94a3b8',
+    line: '#4d617a',
+    nodeBorder: '#8295ad',
+    softLine: '#70859f',
     cluster: 'rgba(99,102,241,0.045)',
     clusterBorder: 'rgba(100,116,139,0.35)',
     clusterText: '#4f46e5',
@@ -60,9 +63,30 @@ const PALETTES: Record<MermaidThemeMode, Palette> = {
   },
 };
 
-function themeCss(c: Palette): string {
+const CLASSIC_PALETTES: Record<MermaidThemeMode, Palette> = {
+  dark: {
+    ...PALETTES.dark,
+    node: '#0b1324',
+    mutedText: '#94a3b8',
+    line: '#6366f1',
+    nodeBorder: '#6366f1',
+    softLine: '#475569',
+    labelBackground: '#0b1324',
+  },
+  light: {
+    ...PALETTES.light,
+    line: '#6366f1',
+    nodeBorder: '#6366f1',
+    softLine: '#94a3b8',
+  },
+};
+
+function themeCss(c: Palette, classic: boolean): string {
+  const gradientStroke = classic
+    ? `.node rect,.node polygon,.node circle,.node path,rect.actor{stroke:url(#${GRADIENT_ID}) ${c.line}!important;stroke-width:1.6px!important}`
+    : '';
   return `
-    .node rect,.node polygon,.node circle,.node path,rect.actor{stroke:url(#${GRADIENT_ID}) ${c.line}!important;stroke-width:1.6px!important}
+    ${gradientStroke}
     .node rect,rect.actor{rx:10px;ry:10px}
     .cluster rect{rx:14px;ry:14px;stroke-dasharray:5 4;stroke-width:1px!important}
     .cluster-label,.cluster-label span,.cluster text{font-weight:600;letter-spacing:.04em;font-size:12.5px!important;fill:${c.clusterText}!important;color:${c.clusterText}!important}
@@ -74,11 +98,10 @@ function themeCss(c: Palette): string {
 }
 
 /**
- * The house style for Mermaid diagrams: glass nodes with the brand gradient border,
- * dashed group panels, and the app's own font, paired for light and dark.
+ * Solid nodes and dashed group panels, with a palette for each theme.
  */
-export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
-  const c = PALETTES[mode];
+export function mermaidConfig(mode: MermaidThemeMode, classic = false): MermaidConfig {
+  const c = (classic ? CLASSIC_PALETTES : PALETTES)[mode];
   return {
     startOnLoad: false,
     // 'strict' sanitizes rendered HTML and disallows click-handlers/script in diagram
@@ -97,19 +120,19 @@ export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
       background: 'transparent',
       primaryColor: c.node,
       primaryTextColor: c.text,
-      primaryBorderColor: c.line,
+      primaryBorderColor: c.nodeBorder,
       lineColor: c.line,
       secondaryColor: c.node,
       tertiaryColor: c.node,
       mainBkg: c.node,
-      nodeBorder: c.line,
+      nodeBorder: c.nodeBorder,
       textColor: c.text,
       clusterBkg: c.cluster,
       clusterBorder: c.clusterBorder,
       titleColor: c.clusterText,
       edgeLabelBackground: c.labelBackground,
       actorBkg: c.node,
-      actorBorder: c.line,
+      actorBorder: c.nodeBorder,
       actorTextColor: c.text,
       actorLineColor: c.softLine,
       signalColor: c.line,
@@ -125,7 +148,7 @@ export function mermaidConfig(mode: MermaidThemeMode): MermaidConfig {
       activationBorderColor: c.activation,
       sequenceNumberColor: c.node,
     },
-    themeCSS: themeCss(c),
+    themeCSS: themeCss(c, classic),
   };
 }
 

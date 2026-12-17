@@ -9,6 +9,10 @@ import type { Brand } from './brands.ts';
 export interface DocsCodeBlockPresentation { style?: 'framed' | 'classic'; tone?: 'default' | 'deep' }
 /** How Markdown tables look. `framed` applies when a host sets nothing; `open` drops the frame and keeps the tinted header as a band. */
 export interface DocsTablePresentation { style?: 'framed' | 'open' }
+/** The right-hand outline uses the active rail by default. */
+export interface DocsOutlinePresentation { style?: 'rail' | 'classic' }
+/** Mermaid uses the canvas style by default. The canvas violet accent defaults to `top-right`. */
+export interface DocsDiagramPresentation { style?: 'canvas' | 'classic'; violetAccent?: 'top-right' | 'bottom' }
 export type DocsTheme = 'light' | 'dark';
 /** The page the host shows. `pathname` leaves out the base path; `key` changes on every navigation. */
 export interface DocsLocation { pathname: string; hash: string; key?: string }
@@ -42,6 +46,8 @@ export interface DocsEnvironment {
   files?: Record<string, string>;
   codeBlocks?: DocsCodeBlockPresentation;
   tables?: DocsTablePresentation;
+  outline?: DocsOutlinePresentation;
+  diagrams?: DocsDiagramPresentation;
 }
 
 function withBase(basePath: string, url: string): string {

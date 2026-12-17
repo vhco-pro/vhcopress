@@ -1,6 +1,7 @@
 ---
 title: Configure the server
 description: Change how the server listens.
+updated: 2026-12-12
 nav_order: 20
 ---
 # Configure the server

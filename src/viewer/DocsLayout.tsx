@@ -24,7 +24,7 @@ interface DocsLayoutProps {
 
 export function DocsLayout({ children, collection, homepage = false }: DocsLayoutProps) {
   const { docsBase } = collection;
-  const { location, Link, header, footer, directives, staticRender } = useDocsEnvironment();
+  const { location, Link, header, footer, directives, staticRender, outline } = useDocsEnvironment();
   const environment = useMemo(() => ({ directives: { codeExplorer: CodeExplorer, codeSnippet: GitHubSnippet, ...directives } }), [directives]);
   const { data: index } = useDocsIndex(collection);
   useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
@@ -203,9 +203,17 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         </main>
         
         {/* Right Sidebar - Table of Contents (desktop only; resizable and collapsible) */}
-        {!homepage && <DocsPane config={TOC_PANE} id="docs-toc" label="table of contents" className="hidden xl:flex">
-          {(collapseButton) => <TableOfContents headerAction={collapseButton} />}
-        </DocsPane>}
+        {!homepage && (
+          <DocsPane
+            config={TOC_PANE}
+            id="docs-toc"
+            label="table of contents"
+            className="hidden xl:flex"
+            resizeOnRail={outline?.style !== 'classic'}
+          >
+            {(collapseButton, resizeHandle) => <TableOfContents headerAction={collapseButton} resizeHandle={resizeHandle} />}
+          </DocsPane>
+        )}
       </div>
       
       {footer}
