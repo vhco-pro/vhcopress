@@ -16,9 +16,10 @@ Required checks: Observe the browser regression failing against the baseline CSS
 - `npm run check` completed the package build, ESLint and TypeScript checks. The sandbox denied subprocesses in the unit tests. Re-running `npm test` outside that sandbox with offline npm passed all 243 tests across 33 files.
 - The first Chromium smoke run passed all 13 scenarios. Headless Firefox reported `scrollbar-width: none` even with the repaired stylesheet. Its bundled `chrome/juggler/content/content/hidden-scrollbars.css` sets `scrollbar-width: none !important` on every element, and its `Juggler.js` registers that agent stylesheet only in headless mode. The test now compares the tab strip's effective width and color with the existing framed code scroller and requires the width to be `thin` or `none`.
 - The package was packed and the example rebuilt with `npm run example`. The final `npm run smoke` passed all 13 Chromium scenarios. `npm run smoke -- --browser firefox --grep 'code group tabs'` passed all four scenarios. Both engines covered light and dark at 390 × 844 and 1440 × 900. Each scenario checked the classic presentation, keyboard activation, the Copy button's visibility and page overflow. Baseline and final traces and screencast images are retained locally under `test-results/code-group-scrollbar/`.
+- `npm_config_offline=true npm run check` passed on source commit `70d5c9427831b5901d7b1e060b2c09b8551fe57e`. The command completed the build, lint, type-check and all 243 tests across 33 files.
 
 ## Reviews
 
 ## State
 
-Browser verification passed. Final lint and type-check after the Firefox test adjustment and independent review are pending while the workstation is over the vh-adlc load limit.
+All required local checks passed. Independent review is pending while the workstation is over the vh-adlc load limit.
