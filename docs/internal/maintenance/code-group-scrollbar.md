@@ -17,9 +17,20 @@ Required checks: Observe the browser regression failing against the baseline CSS
 - The first Chromium smoke run passed all 13 scenarios. Headless Firefox reported `scrollbar-width: none` even with the repaired stylesheet. Its bundled `chrome/juggler/content/content/hidden-scrollbars.css` sets `scrollbar-width: none !important` on every element, and its `Juggler.js` registers that agent stylesheet only in headless mode. The test now compares the tab strip's effective width and color with the existing framed code scroller and requires the width to be `thin` or `none`.
 - The package was packed and the example rebuilt with `npm run example`. The final `npm run smoke` passed all 13 Chromium scenarios. `npm run smoke -- --browser firefox --grep 'code group tabs'` passed all four scenarios. Both engines covered light and dark at 390 × 844 and 1440 × 900. Each scenario checked the classic presentation, keyboard activation, the Copy button's visibility and page overflow. Baseline and final traces and screencast images are retained locally under `test-results/code-group-scrollbar/`.
 - `npm_config_offline=true npm run check` passed on source commit `70d5c9427831b5901d7b1e060b2c09b8551fe57e`. The command completed the build, lint, type-check and all 243 tests across 33 files.
+- The independent reviewer reran the four scrollbar scenarios in each browser against the reviewed fixture. All eight passed. The reviewer also enabled visible Chromium scrollbars at 1280 × 800 in dark mode. The tab strip measured 594 pixels wide with 651 pixels of scrollable content, a thin muted scrollbar, zero page overflow, working keyboard activation and a visible Copy button. The inspected capture is retained as `test-results/code-group-scrollbar/desktop-overflow-fixed.png`.
 
 ## Reviews
 
+### R-1
+
+Target: `9089aa6bf3bdf2238b03b2a2b44e61568621d2a3`
+Model: unknown
+Isolation: procedural
+
+```text
+NO FINDINGS
+```
+
 ## State
 
-All required local checks passed. Independent review is pending while the workstation is over the vh-adlc load limit.
+Locally complete. All required checks passed and independent review returned no findings at the reviewed source and Definition. Publication remains pending.
