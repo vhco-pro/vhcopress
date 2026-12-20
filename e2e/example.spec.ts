@@ -59,6 +59,49 @@ test('a long token wraps at phone width instead of widening the page', async ({ 
   }
 });
 
+for (const theme of ['light', 'dark']) {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    test(`code group tabs have a thin muted scrollbar in ${theme} at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(`/docs/guides/start?theme=${theme}`);
+      const group = page.locator('.docs-code-group');
+      const tabs = group.getByRole('tablist');
+      const yaml = tabs.getByRole('tab', { name: /YAML:/ });
+      const copy = group.getByRole('button', { name: 'Copy' });
+
+      await expect(yaml).toBeVisible();
+      if (viewport.width === 390) {
+        expect(await tabs.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
+      }
+      const { width, color } = await page.locator('.docs-code-scroll').first().evaluate(element => {
+        const style = getComputedStyle(element);
+        return { width: style.scrollbarWidth, color: style.scrollbarColor };
+      });
+      // Playwright's headless Firefox applies scrollbar-width: none to every element.
+      expect(['thin', 'none']).toContain(width);
+      expect(color).not.toBe('auto');
+      await expect(tabs).toHaveCSS('scrollbar-width', width);
+      await expect(tabs).toHaveCSS('scrollbar-color', color);
+
+      // The classic code presentation keeps the same tab scrollbar.
+      await group.evaluate(element => element.setAttribute('data-docs-code-style', 'classic'));
+      await expect(tabs).toHaveCSS('scrollbar-width', width);
+      await expect(tabs).toHaveCSS('scrollbar-color', color);
+      await group.evaluate(element => element.removeAttribute('data-docs-code-style'));
+
+      await yaml.focus();
+      if (viewport.width === 390) {
+        await expect.poll(() => tabs.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+      }
+      await yaml.press('Enter');
+      await expect(yaml).toHaveAttribute('aria-selected', 'true');
+      await expect(group.getByRole('tabpanel')).toContainText('port: 8080');
+      await expect(copy).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`the header is counted once at ${viewport.width}px wide and an anchor lands just below it`, async ({ page }) => {
     await page.setViewportSize(viewport);

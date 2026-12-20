@@ -16,10 +16,10 @@ npm install example-server
 ```
 
 ::: code-group
-```bash [Shell]
+```bash [Shell: example/docs/guides/sample/run.sh]
 example-server --port 8080
 ```
-```yaml [YAML]
+```yaml [YAML: example/docs/guides/sample/server.yaml]
 port: 8080
 ```
 :::
