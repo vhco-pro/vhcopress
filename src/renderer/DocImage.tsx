@@ -23,13 +23,18 @@ function darkVariant(src: string): string {
   return src.slice(0, dot) + '-dark' + src.slice(dot);
 }
 
+/** A local raster image, which the host's capture density applies to. */
+function isLocalRaster(src: string): boolean {
+  return !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(src) && /\.(?:png|jpe?g|webp|avif|gif)$/i.test(src.replace(/[?#].*$/, ''));
+}
+
 /**
  * Standalone DocImage component for rendering doc images.
  * Must live outside the useMemo in MarkdownRenderer so hook state is preserved
  * across memo recomputations.
  */
 export function DocImage({ src, alt, title, currentDir, docsBase, onLightbox }: DocImageProps) {
-  const { assetUrl, theme } = useDocsEnvironment();
+  const { assetUrl, theme, images } = useDocsEnvironment();
   const isDark = theme === 'dark';
   const [darkFailed, setDarkFailed] = useState(false);
   const [lastSrc, setLastSrc] = useState(src);
@@ -78,34 +83,28 @@ export function DocImage({ src, alt, title, currentDir, docsBase, onLightbox }: 
     }
   };
 
-  const imgEl = (
-    <img
-      src={activeSrc}
-      alt={alt ?? ''}
-      title={title}
-      loading="lazy"
-      onError={isDark && !darkFailed ? () => { setDarkFailed(true); } : undefined}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      className="block max-w-full h-auto rounded-md border border-border/40 my-4 cursor-zoom-in focus:outline-hidden focus:ring-2 focus:ring-ring"
-    />
-  );
+  // A density descriptor makes the browser lay the image out at its pixel width divided by the
+  // density. It is the only candidate: a `src` beside it would join the set as a 1x candidate
+  // and be chosen on a standard screen, at full pixel size.
+  const density = images?.density ?? 1;
+  const source = density > 1 && isLocalRaster(resolvedSrc)
+    ? { srcSet: `${activeSrc.replace(/[\s,]/g, encodeURIComponent)} ${density}x` }
+    : { src: activeSrc };
+  const imageProps = {
+    ...source,
+    alt: alt ?? '',
+    loading: 'lazy' as const,
+    onError: isDark && !darkFailed ? () => { setDarkFailed(true); } : undefined,
+    onClick: handleClick,
+    onKeyDown: handleKeyDown,
+    tabIndex: 0,
+  };
+  const imageClass = 'block max-w-full h-auto rounded-md border border-border/40 cursor-zoom-in focus:outline-hidden focus:ring-2 focus:ring-ring';
 
   if (title) {
     return (
       <figure className="my-4">
-        {/* Re-render img without the outer my-4 margin since figure handles it */}
-        <img
-          src={activeSrc}
-          alt={alt ?? ''}
-          loading="lazy"
-          onError={isDark && !darkFailed ? () => { setDarkFailed(true); } : undefined}
-          onClick={handleClick}
-          onKeyDown={handleKeyDown}
-          tabIndex={0}
-          className="block max-w-full h-auto rounded-md border border-border/40 cursor-zoom-in focus:outline-hidden focus:ring-2 focus:ring-ring"
-        />
+        <img {...imageProps} className={imageClass} />
         <figcaption className="mt-2 text-center text-sm text-muted-foreground">
           {title}
         </figcaption>
@@ -113,5 +112,5 @@ export function DocImage({ src, alt, title, currentDir, docsBase, onLightbox }: 
     );
   }
 
-  return imgEl;
+  return <img {...imageProps} title={title} className={`${imageClass} my-4`} />;
 }

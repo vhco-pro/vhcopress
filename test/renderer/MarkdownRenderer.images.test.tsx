@@ -38,3 +38,36 @@ it.each([
   render(<DocsEnvironmentProvider value={{ theme: 'dark' }}><MarkdownRenderer content={`![External evidence](${src})`} docPath="security/example" /></DocsEnvironmentProvider>);
   expect(screen.getByRole('img', { name: 'External evidence' })).toHaveAttribute('src', src);
 });
+
+it('lays out a screenshot captured at the host density at its CSS size', () => {
+  render(<DocsEnvironmentProvider value={{ images: { density: 2 } }}><MarkdownRenderer content={'![Run chooser](./images/new,run.png "Choose a run")'} docPath="user-guides/runs" /></DocsEnvironmentProvider>);
+  const image = screen.getByRole('img', { name: 'Run chooser' });
+  // Only a density candidate: a src would be chosen as the 1x candidate on a standard screen.
+  expect(image).toHaveAttribute('srcset', '/docs/user-guides/images/new%2Crun.png 2x');
+  expect(image).not.toHaveAttribute('src');
+});
+
+it('moves the density candidate to the light fallback when a dark variant is absent', () => {
+  render(<DocsEnvironmentProvider value={{ theme: 'dark', images: { density: 2 } }}><MarkdownRenderer content="![Example control](./control.png)" docPath="user-guides/example" /></DocsEnvironmentProvider>);
+  const image = screen.getByRole('img', { name: 'Example control' });
+  expect(image).toHaveAttribute('srcset', '/docs/user-guides/control-dark.png 2x');
+  fireEvent.error(image);
+  expect(image).toHaveAttribute('srcset', '/docs/user-guides/control.png 2x');
+});
+
+it.each([
+  ['./images/diagram.svg', '/docs/user-guides/images/diagram.svg'],
+  ['https://images.example.com/diagram.png', 'https://images.example.com/diagram.png'],
+])('keeps the natural size of %s under a host density', (markdownSrc, expected) => {
+  render(<DocsEnvironmentProvider value={{ images: { density: 2 } }}><MarkdownRenderer content={`![Own size](${markdownSrc})`} docPath="user-guides/example" /></DocsEnvironmentProvider>);
+  const image = screen.getByRole('img', { name: 'Own size' });
+  expect(image).toHaveAttribute('src', expected);
+  expect(image).not.toHaveAttribute('srcset');
+});
+
+it('keeps a plain source when the host sets no density', () => {
+  render(<MarkdownRenderer content="![Plain](./images/plain.png)" docPath="user-guides/example" />);
+  const image = screen.getByRole('img', { name: 'Plain' });
+  expect(image).toHaveAttribute('src', '/docs/user-guides/images/plain.png');
+  expect(image).not.toHaveAttribute('srcset');
+});
