@@ -11,6 +11,12 @@ export interface DocsCodeBlockPresentation { style?: 'framed' | 'classic'; tone?
 export interface DocsTablePresentation { style?: 'framed' | 'open' }
 /** The right-hand outline uses the active rail by default. */
 export interface DocsOutlinePresentation { style?: 'rail' | 'classic' }
+/**
+ * How local raster images are sized. `density` is the pixel ratio they were captured at: with 2, a
+ * 1600 pixel wide screenshot lays out 800 CSS pixels wide and stays sharp on high-density screens.
+ * 1 applies when a host sets nothing. SVG and external images keep their own size.
+ */
+export interface DocsImagePresentation { density?: number }
 /** Mermaid uses the canvas style by default. The canvas violet accent defaults to `top-right`. */
 export interface DocsDiagramPresentation { style?: 'canvas' | 'classic'; violetAccent?: 'top-right' | 'bottom' }
 export type DocsTheme = 'light' | 'dark';
@@ -48,6 +54,7 @@ export interface DocsEnvironment {
   tables?: DocsTablePresentation;
   outline?: DocsOutlinePresentation;
   diagrams?: DocsDiagramPresentation;
+  images?: DocsImagePresentation;
 }
 
 function withBase(basePath: string, url: string): string {

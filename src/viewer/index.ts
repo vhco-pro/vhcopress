@@ -10,3 +10,4 @@ export { DocsSidebar } from './DocsSidebar.tsx';
 export type { DocsIndex as DocsIndexData, DocTreeNode } from './docsTypes.ts';
 export { DocsViewer, type DocsViewerProps } from './DocsViewer.tsx';
 export { GitHubSnippet } from './GitHubSnippet.tsx';
+export { TableOfContents } from './TableOfContents.tsx';
