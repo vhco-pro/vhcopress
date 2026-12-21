@@ -86,8 +86,9 @@ export function DocImage({ src, alt, title, currentDir, docsBase, onLightbox }: 
   // A density descriptor makes the browser lay the image out at its pixel width divided by the
   // density. It is the only candidate: a `src` beside it would join the set as a 1x candidate
   // and be chosen on a standard screen, at full pixel size.
-  const density = images?.density ?? 1;
-  const source = density > 1 && isLocalRaster(resolvedSrc)
+  const setting = images?.density ?? 1;
+  const density = isLocalRaster(resolvedSrc) ? (typeof setting === 'function' ? setting(resolvedSrc) : setting) : 1;
+  const source = Number.isFinite(density) && density > 1
     ? { srcSet: `${activeSrc.replace(/[\s,]/g, encodeURIComponent)} ${density}x` }
     : { src: activeSrc };
   const imageProps = {
