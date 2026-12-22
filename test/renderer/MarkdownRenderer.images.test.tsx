@@ -71,3 +71,12 @@ it('keeps a plain source when the host sets no density', () => {
   expect(image).toHaveAttribute('src', '/docs/user-guides/images/plain.png');
   expect(image).not.toHaveAttribute('srcset');
 });
+
+it('asks a density function about each local raster image', () => {
+  const density = vi.fn((src: string) => src.startsWith('/docs/') ? 2 : 1);
+  render(<DocsEnvironmentProvider value={{ images: { density } }}><MarkdownRenderer content={'![Product](./images/run.png)\n\n![Article figure](/blog/images/result.png)\n\n![Diagram](/blog/images/flow.svg)'} docPath="user-guides/runs" /></DocsEnvironmentProvider>);
+  expect(screen.getByRole('img', { name: 'Product' })).toHaveAttribute('srcset', '/docs/user-guides/images/run.png 2x');
+  expect(screen.getByRole('img', { name: 'Article figure' })).toHaveAttribute('src', '/blog/images/result.png');
+  expect(screen.getByRole('img', { name: 'Diagram' })).toHaveAttribute('src', '/blog/images/flow.svg');
+  expect(density).not.toHaveBeenCalledWith('/blog/images/flow.svg');
+});

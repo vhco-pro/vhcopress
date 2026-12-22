@@ -81,7 +81,9 @@ page's `.markdown-content` element and marks the section the reader has reached.
 
 Set `images: { density: 2 }` when your screenshots are captured at a device scale factor of 2. A
 local PNG, JPEG, WebP, AVIF or GIF image then lays out at half its pixel width, never wider than
-its column, and stays sharp on high-density screens. SVG and external images keep their own size.
+its column, and stays sharp on high-density screens. Pass a function of the image path instead,
+such as `(src) => src.startsWith('/docs/') ? 2 : 1`, when your images mix capture densities. SVG
+and external images keep their own size.
 
 Mermaid defaults to the `canvas` style with solid nodes and a top-right violet highlight in dark
 mode. Set `diagrams: { violetAccent: 'bottom' }` to move that highlight, or
