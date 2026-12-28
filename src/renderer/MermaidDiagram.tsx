@@ -117,6 +117,7 @@ export function MermaidDiagram({ code, className = '' }: MermaidDiagramProps) {
       <Dialog open={expandOpen} onOpenChange={setExpandOpen}>
         <DialogContent
           aria-describedby={undefined}
+          overlayClassName="docs-diagram-backdrop"
           data-docs-diagram-violet-accent={classic ? undefined : diagrams?.violetAccent}
           className={`docs-diagram-surface max-h-[90vh] max-w-[95vw] overflow-auto p-6 pt-12 ${canvasClass}`}
         >

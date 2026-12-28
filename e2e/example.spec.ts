@@ -18,6 +18,20 @@ test('a page shows its heading, highlighted code, a diagram and an example', asy
   expect(blocked).toEqual([]);
 });
 
+test('enlarged diagrams blur the page behind them and keep the diagram sharp', async ({ page }) => {
+  await page.goto('/docs/guides/start?theme=dark');
+  const diagram = page.getByRole('button', { name: 'Click to enlarge diagram' }).first();
+  await expect(diagram.locator('svg[id^="mermaid-"]')).toBeVisible();
+  await diagram.click();
+  const dialog = page.getByRole('dialog', { name: 'Enlarged diagram' });
+  const backdrop = dialog.locator('xpath=preceding-sibling::*[1]');
+  await expect(backdrop).toHaveCSS('backdrop-filter', 'blur(16px)');
+  await expect(dialog.locator('svg[id^="mermaid-"]')).toBeVisible();
+  await expect(dialog).toHaveCSS('filter', 'none');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
 test('the sidebar moves between pages without a page load', async ({ page }) => {
   await page.goto('/docs/guides/start');
   await page.evaluate(() => { (window as { marker?: boolean }).marker = true; });
