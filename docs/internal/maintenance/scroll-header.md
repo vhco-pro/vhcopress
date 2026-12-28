@@ -19,9 +19,9 @@ The legacy header layout still uses the panes' own rails.
 The light drawer uses a lighter backdrop. Its search row shares the drawer surface, and the
 dialog takes initial focus so no control is highlighted on open.
 
-The preview uses the actual vh-adlc logo, its Docs link and a controlled pill theme switch. The
-logo matches `docs/assets/vhco.png` and the existing vh-adlc site's `site/public/vhco.png` byte for
-byte. The pill follows the geometry of the owner's installed VitePress 1.6.4 default switch:
+The preview uses the actual vh-adlc logo as the link back to the docs home. The logo matches
+`docs/assets/vhco.png` and the existing vh-adlc site's `site/public/vhco.png` byte for byte.
+The pill follows the geometry of the owner's installed VitePress 1.6.4 default switch:
 40x22 track, 18px thumb and 18px travel. It uses existing host colour tokens and theme state.
 
 ## Repository component

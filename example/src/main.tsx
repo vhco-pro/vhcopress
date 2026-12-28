@@ -45,7 +45,6 @@ function App() {
   const [theme, setTheme] = useState<DocsTheme>(() => new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
   const themeSwitch = <DocsThemeSwitch theme={theme} onThemeChange={setTheme} />;
-  const siteActions = <nav aria-label="Site"><Link to="/docs" className="docs-header-site-link">Docs</Link>{themeSwitch}</nav>;
   const brand = <img src={new URL('./vhco.png', import.meta.url).href} alt="" width={28} height={28} />;
   const header = (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">
@@ -57,7 +56,7 @@ function App() {
   const headerMode = new URLSearchParams(window.location.search).get('header');
   return (
     <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'external' ? undefined : header,
-      scrollHeader: headerMode === 'sticky' || headerMode === 'external' ? undefined : { title: 'vh-adlc', home: '/', brand, actions: siteActions },
+      scrollHeader: headerMode === 'sticky' || headerMode === 'external' ? undefined : { title: 'vh-adlc', home: '/', brand, actions: themeSwitch },
       repository: new URLSearchParams(window.location.search).get('repository') === 'off' || headerMode === 'external' ? false : { url: 'https://github.com/michielvha/vh-adlc', version: 'v0.77.0', stars: 2, forks: 0 },
       footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
       {headerMode === 'external' && <div className="fixed inset-x-0 top-0 z-40">{header}</div>}

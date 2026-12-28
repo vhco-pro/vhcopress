@@ -7,6 +7,8 @@ for (const width of [390, 980, 1440]) {
     await page.goto('/docs/guides/start?theme=dark');
     await expect(page.locator('main h1')).toBeVisible();
     const header = page.getByRole('banner', { name: 'Documentation', exact: true });
+    await expect(header.getByRole('link', { name: 'Docs', exact: true })).toHaveCount(0);
+    await expect(header.getByRole('link', { name: 'vh-adlc home' })).toHaveAttribute('href', '/');
     await expect(header.locator('.docs-header-social')).toHaveCount(0);
     await expect(header.getByRole('link', { name: 'vh-adlc on GitHub', exact: true })).toHaveCount(0);
     const repository = header.locator('.docs-repository');
