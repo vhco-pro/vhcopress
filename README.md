@@ -73,6 +73,31 @@ keeps it there while the page scrolls. The columns start below it at its real he
 header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
 `header`, and the viewer starts its columns `--docs-header-height` below the top.
 
+For a normal header that scrolls away and becomes a compact, frosted reading toolbar, set
+`scrollHeader: {}` alongside `header`. The toolbar shows the current page title and opens the
+navigation and page contents drawers on smaller screens. Returning to the top restores the normal
+header. The drawers use inset, rounded glass panels in this mode.
+
+```tsx
+<DocsEnvironmentProvider value={{
+  header: <SiteHeader />,
+  scrollHeader: { actions: <ThemeSwitch /> },
+}}>
+  <DocsViewer collection={docs} />
+</DocsEnvironmentProvider>
+```
+
+`scrollHeader.brand` replaces the toolbar's default collection link with your own short brand mark
+or home link. `scrollHeader.actions` keeps host controls available while reading. The compact toolbar
+is `3.5rem` tall; override `--docs-scroll-header-height` to change it. The viewer accounts for this
+height when positioning panes and linked headings. The expanded header stays in the document, so
+the transition does not move the article. Its own positioning must remain unset. An external fixed
+header must first move into the viewer's `header` slot to use this mode.
+
+Omitting `scrollHeader` retains the sticky header and existing drawer presentation. The standalone
+Markdown renderer and its code blocks do not use this option. The example enables it by default;
+`?header=sticky` shows the original layout.
+
 The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
 the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.
 A page outside `DocsViewer`, such as a blog article, can place the same outline itself:

@@ -4,7 +4,7 @@ import { type ReactNode, useState, useLayoutEffect, useMemo } from 'react';
 import { Menu, List } from 'lucide-react';
 import { cn } from '../renderer/cn.ts';
 import { Button } from './Button.tsx';
-import { pathInCollection, useDocsIndex, type DocsCollection } from './docsCollection.ts';
+import { docLabel, docUrl, findDirectory, pathInCollection, useDocsIndex, type DocsCollection } from './docsCollection.ts';
 import { DocsSidebar } from './DocsSidebar.tsx';
 import { TableOfContents } from './TableOfContents.tsx';
 import { DocNavigation } from './DocNavigation.tsx';
@@ -15,6 +15,7 @@ import { CodeExplorer } from './CodeExplorer.tsx';
 import { GitHubSnippet } from './GitHubSnippet.tsx';
 import { DocsEnvironmentProvider, useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 import { useDocHead } from './useDocHead.ts';
+import { DocsScrollHeader } from './DocsScrollHeader.tsx';
 
 interface DocsLayoutProps {
   children: ReactNode;
@@ -24,7 +25,8 @@ interface DocsLayoutProps {
 
 export function DocsLayout({ children, collection, homepage = false }: DocsLayoutProps) {
   const { docsBase } = collection;
-  const { location, Link, header, footer, directives, staticRender, outline } = useDocsEnvironment();
+  const { location, Link, header, scrollHeader, footer, directives, staticRender, outline } = useDocsEnvironment();
+  const scrollingHeader = !!header && !!scrollHeader;
   const environment = useMemo(() => ({ directives: { codeExplorer: CodeExplorer, codeSnippet: GitHubSnippet, ...directives } }), [directives]);
   const { data: index } = useDocsIndex(collection);
   useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
@@ -106,17 +108,28 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
   };
 
   const breadcrumbs = getBreadcrumbs();
+  const currentPath = location.pathname.replace(/\/$/, '');
+  const currentPage = index && Object.values(index.flat).find(node => node.type === 'file' && docUrl(docsBase, node.path) === currentPath);
+  const directory = index && findDirectory(index.tree, pathInCollection(docsBase, currentPath));
+  const pageTitle = currentPage ? docLabel(currentPage) : directory ? docLabel(directory) : collection.title;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" data-docs-scroll-header={scrollingHeader ? '' : undefined}>
       {/* A header passed here stays in the page flow and sticks to the top, so the
           columns start below it at whatever height it has. --docs-header-height only
           places what must clear it while scrolling: the sticky panes, the mobile docs
           bar and anchored headings. A host that fixes its own header outside the
           viewer passes no header, and the columns clear it by that variable instead. */}
-      {header && <div className="docs-layout-header sticky top-0 z-40">{header}</div>}
+      {scrollingHeader ? <DocsScrollHeader
+        title={pageTitle}
+        collectionTitle={collection.title}
+        docsBase={docsBase}
+        homepage={homepage}
+        onNavigation={() => setMobileSidebarOpen(true)}
+        onContents={() => setMobileTocOpen(true)}
+      /> : header && <div className="docs-layout-header sticky top-0 z-40">{header}</div>}
       {/* Mobile Navigation Bar - visible below lg breakpoint */}
-      <div className="lg:hidden fixed top-[calc(var(--docs-header-height,0rem)+0.5rem)] left-0 right-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border/40 px-4 py-2 flex items-center justify-between gap-2">
+      {!scrollingHeader && <div className="lg:hidden fixed top-[calc(var(--docs-header-height,0rem)+0.5rem)] left-0 right-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border/40 px-4 py-2 flex items-center justify-between gap-2">
         <Button
           variant="ghost"
           size="sm"
@@ -135,16 +148,16 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
           <List className="h-4 w-4" />
           <span className="text-sm">On this page</span>
         </Button>}
-      </div>
+      </div>}
 
       {/* Mobile Sidebar Sheet */}
-      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation">
+      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation" frosted={scrollingHeader}>
         <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} onNavigate={() => setMobileSidebarOpen(false)} />
       </Sheet>
 
       {/* Mobile Table of Contents Sheet */}
-      <Sheet open={mobileTocOpen} onOpenChange={setMobileTocOpen} side="right" title="On this page">
-        <TableOfContents key={location.pathname} hideHeader />
+      <Sheet open={mobileTocOpen} onOpenChange={setMobileTocOpen} side="right" title="On this page" frosted={scrollingHeader}>
+        <TableOfContents key={location.pathname} hideHeader onNavigate={scrollingHeader ? () => setMobileTocOpen(false) : undefined} />
       </Sheet>
 
       {/* Main Content Area - Three Column Layout */}

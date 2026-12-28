@@ -29,6 +29,13 @@ export interface DocsCodeExplorerProps { path: string; defaultFile?: string; doc
 export interface DocsCodeSnippetProps { url: string; docsBase?: string }
 /** Directives that read built files. The viewer supplies them; without one the directive shows its source as a reference. */
 export interface DocsDirectives { codeExplorer?: ComponentType<DocsCodeExplorerProps>; codeSnippet?: ComponentType<DocsCodeSnippetProps> }
+/** Replace an in-flow header with a compact reading toolbar after it scrolls out of view. */
+export interface DocsScrollHeaderOptions {
+  /** A short brand mark or home link. Defaults to a link to the collection. */
+  brand?: ReactNode;
+  /** Host controls, such as a theme switch or repository link. */
+  actions?: ReactNode;
+}
 
 /** Everything the package needs from the application around it. */
 export interface DocsEnvironment {
@@ -48,6 +55,8 @@ export interface DocsEnvironment {
   fileIcons?: string;
   /** Shown above and below the documentation layout. */
   header?: ReactNode;
+  /** Opt-in scroll transition. Requires `header` inside the viewer, without its own positioning. */
+  scrollHeader?: DocsScrollHeaderOptions;
   footer?: ReactNode;
   /** Built files by URL, for prerendering. */
   files?: Record<string, string>;

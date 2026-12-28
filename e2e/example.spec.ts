@@ -105,7 +105,7 @@ for (const theme of ['light', 'dark']) {
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`the header is counted once at ${viewport.width}px wide and an anchor lands just below it`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto('/docs/guides/configure');
+    await page.goto('/docs/guides/configure?header=sticky');
     const heading = page.getByRole('heading', { level: 1, name: 'Configure the server' });
     await expect(heading).toBeVisible();
     const headerBottom = await page.locator('header').evaluate(element => element.getBoundingClientRect().bottom);

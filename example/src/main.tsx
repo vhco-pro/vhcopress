@@ -44,15 +44,18 @@ function App() {
   const { location, navigate } = useBrowserLocation();
   const [theme, setTheme] = useState<DocsTheme>(() => new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
+  const themeSwitch = <button type="button" className="min-h-11 px-2 text-sm" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>Switch theme</button>;
   const header = (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">
       <Link to="/docs">Example documentation</Link>
-      <button type="button" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>Switch theme</button>
+      {themeSwitch}
     </header>
   );
   const home = /^\/(?:docs\/?)?$/.test(location.pathname);
+  const headerMode = new URLSearchParams(window.location.search).get('header');
   return (
-    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header, footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
+    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'external' ? undefined : header, scrollHeader: headerMode === 'sticky' ? undefined : { actions: themeSwitch }, footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
+      {headerMode === 'external' && <div className="fixed inset-x-0 top-0 z-40">{header}</div>}
       {home ? <DocsIndex collection={docs} /> : <DocsViewer collection={docs} />}
     </DocsEnvironmentProvider>
   );

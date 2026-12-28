@@ -1,0 +1,74 @@
+/* Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0. */
+
+/* Scoped to hosts that opt in. Fixed headers outside the viewer retain their own offsets. */
+[data-docs-scroll-header] {
+  --docs-header-height: var(--docs-scroll-header-height, 3.5rem);
+}
+
+.docs-expanded-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.docs-scroll-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  height: var(--docs-header-height);
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1.5rem;
+  color: var(--foreground);
+  background-color: color-mix(in srgb, var(--background) 80%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.docs-scroll-header[hidden] { display: none; }
+.docs-scroll-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; font-weight: 500; }
+.docs-scroll-actions { display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; }
+.docs-scroll-home { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 0.5rem; }
+.docs-scroll-home:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* The expanded controls already occupy their own row in the document. */
+[data-docs-scroll-header] .docs-main { padding-top: 1rem; }
+[data-docs-scroll-header] .markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(var(--docs-header-height) + 1rem);
+}
+
+.docs-sheet-glass {
+  inset-block: 0.5rem;
+  height: calc(100dvh - 1rem);
+  width: min(280px, calc(100vw - 1rem));
+  color: var(--foreground);
+  background-color: color-mix(in srgb, var(--background) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
+}
+.docs-sheet-glass[data-side='left'] { left: 0.5rem; }
+.docs-sheet-glass[data-side='right'] { right: 0.5rem; }
+.docs-sheet-glass > .docs-sheet-body { height: calc(100% - 4rem); }
+.docs-sheet-glass .docs-sheet-close { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; top: 0.5rem; right: 0.5rem; }
+.docs-sheet-overlay-glass { background-color: rgb(0 0 0 / 35%); }
+
+@media (width < 64rem) {
+  .docs-scroll-header { gap: 0.25rem; padding-inline: 0.5rem; }
+  .docs-scroll-header .docs-scroll-home { display: none; }
+}
+@media (width >= 64rem) {
+  .docs-scroll-navigation { display: none; }
+  .docs-expanded-toolbar[data-homepage='true'] { display: none; }
+}
+@media (width >= 80rem) {
+  .docs-scroll-contents, .docs-expanded-toolbar { display: none; }
+}
+
+@supports not (backdrop-filter: blur(8px)) {
+  .docs-scroll-header, .docs-sheet-glass { background-color: var(--background); }
+}
