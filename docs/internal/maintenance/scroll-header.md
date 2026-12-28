@@ -120,3 +120,15 @@ Verification for this refinement:
   drawer search, repository card, outline restoration and the single keyboard shortcut. It observed
   no failed responses or console errors. Recording, tracing and screenshots were disabled during
   share verification; visual captures used a separate local context.
+
+## Shared GitHub mark
+
+The approved sidebar glyph is defined once in `GitHubIcon`. The repository card, header link,
+code explorer and snippets all reuse that component. It is exported for host headers. The duplicate
+example icon module was removed. Existing display sizes and responsive visibility are preserved.
+
+The package check passed all 252 tests, lint, type checks and build. Chromium and Firefox compared
+the rendered header/sidebar SVG path, viewBox, fill and stroke in both palettes, and verified the
+narrow-screen visibility rule. The same private preview passed fresh-context navigation, search
+and control checks without failed responses or console errors. No new tests mirroring the SVG
+implementation were added for this reversible asset consolidation.

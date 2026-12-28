@@ -4,8 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DocsEnvironmentProvider, useDocsEnvironment, type DocsLinkProps, type DocsLocation, type DocsTheme } from 'vhcopress/renderer';
-import { DocsIndex, DocsViewer, DocsThemeSwitch, type DocsCollection } from 'vhcopress/viewer';
-import { GitHubIcon } from './icons';
+import { DocsIndex, DocsViewer, DocsThemeSwitch, GitHubIcon, type DocsCollection } from 'vhcopress/viewer';
 
 const docs: DocsCollection = {
   id: 'docs', docsBase: '/docs', indexFile: '/docs-index.json', searchIndexFile: '/docs-search-index.json',
