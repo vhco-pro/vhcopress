@@ -66,7 +66,7 @@ function NavIcon({ icon, policy }: { icon?: string; policy?: BrandLogoPolicy }) 
 
 export function DocsSidebar({ className, onNavigate, collection, showSearch = true, headerAction }: DocsSidebarProps) {
   const { docsBase } = collection;
-  const { location, navigate, Link, brands } = useDocsEnvironment();
+  const { location, navigate, Link, brands, scrollHeader } = useDocsEnvironment();
   const { data: index, isPending: loading } = useDocsIndex(collection);
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set());
   const isInternal = !!collection.statusFilter;
@@ -348,6 +348,7 @@ export function DocsSidebar({ className, onNavigate, collection, showSearch = tr
           <DocsSearch
             docsBase={docsBase}
             searchIndexFile={collection.searchIndexFile}
+            shortcut={!scrollHeader}
           />
         </div>}
       </div>}

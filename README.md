@@ -73,30 +73,41 @@ keeps it there while the page scrolls. The columns start below it at its real he
 header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
 `header`, and the viewer starts its columns `--docs-header-height` below the top.
 
-For a normal header that scrolls away and becomes a compact, frosted reading toolbar, set
-`scrollHeader: {}` alongside `header`. The toolbar shows the current page title and opens the
-navigation and page contents drawers on smaller screens. Returning to the top restores the normal
-header. The drawers use inset, rounded glass panels in this mode.
+For a single frosted header with its own navigation and search controls, set `scrollHeader`.
+This replaces the `header` slot and the separate mobile navigation row. The same header stays in
+place while scrolling: its site name animates to the page title when the page heading passes beneath
+it. Returning to the top restores the site name. The controls remain mounted and keep keyboard
+focus. On phones, page contents opens from a floating button near the bottom of the screen.
 
 ```tsx
 <DocsEnvironmentProvider value={{
-  header: <SiteHeader />,
-  scrollHeader: { actions: <ThemeSwitch /> },
+  scrollHeader: {
+    title: 'My project',
+    home: '/',
+    brand: <img src="/logo.svg" alt="" width={28} height={28} />,
+    actions: <ThemeSwitch />,
+  },
+  repository: { url: 'https://github.com/owner/project' },
 }}>
   <DocsViewer collection={docs} />
 </DocsEnvironmentProvider>
 ```
 
-`scrollHeader.brand` replaces the toolbar's default collection link with your own short brand mark
-or home link. `scrollHeader.actions` keeps host controls available while reading. The compact toolbar
-is `3.5rem` tall; override `--docs-scroll-header-height` to change it. The viewer accounts for this
-height when positioning panes and linked headings. The expanded header stays in the document, so
-the transition does not move the article. Its own positioning must remain unset. An external fixed
-header must first move into the viewer's `header` slot to use this mode.
+`scrollHeader.title` defaults to the collection title, and `home` to the collection root. The
+header is `3rem` tall; override `--docs-scroll-header-height` to change it. Panes and heading links
+account for that height. Navigation uses the inset glass drawer below 1220px; page contents uses a
+drawer below 960px. The host supplies its existing theme controls, logo, colours and fonts.
+
+A configured `repository` appears by default beside the header search on desktop and in the
+navigation drawer. Set `repository: false` to omit it, for example in Stackweaver. The object accepts
+`url`, optional `name`, `version`, `stars` and `forks`. The host supplies metadata; the component does
+not make GitHub API calls or invent missing counts. `DocsRepository` from `vhcopress/viewer` can
+also be placed directly in a custom header, with `card` for the drawer presentation.
 
 Omitting `scrollHeader` retains the sticky header and existing drawer presentation. The standalone
 Markdown renderer and its code blocks do not use this option. The example enables it by default;
-`?header=sticky` shows the original layout.
+`?header=sticky` shows the original layout, `?header=external` the fixed-host integration, and
+`?repository=off` hides the repository badge.
 
 The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
 the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.

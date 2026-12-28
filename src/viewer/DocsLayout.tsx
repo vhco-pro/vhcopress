@@ -16,6 +16,7 @@ import { GitHubSnippet } from './GitHubSnippet.tsx';
 import { DocsEnvironmentProvider, useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 import { useDocHead } from './useDocHead.ts';
 import { DocsScrollHeader } from './DocsScrollHeader.tsx';
+import { DocsRepository } from './DocsRepository.tsx';
 
 interface DocsLayoutProps {
   children: ReactNode;
@@ -25,8 +26,8 @@ interface DocsLayoutProps {
 
 export function DocsLayout({ children, collection, homepage = false }: DocsLayoutProps) {
   const { docsBase } = collection;
-  const { location, Link, header, scrollHeader, footer, directives, staticRender, outline } = useDocsEnvironment();
-  const scrollingHeader = !!header && !!scrollHeader;
+  const { location, Link, header, scrollHeader, repository, footer, directives, staticRender, outline } = useDocsEnvironment();
+  const scrollingHeader = !!scrollHeader;
   const environment = useMemo(() => ({ directives: { codeExplorer: CodeExplorer, codeSnippet: GitHubSnippet, ...directives } }), [directives]);
   const { data: index } = useDocsIndex(collection);
   useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
@@ -122,8 +123,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
           viewer passes no header, and the columns clear it by that variable instead. */}
       {scrollingHeader ? <DocsScrollHeader
         title={pageTitle}
-        collectionTitle={collection.title}
-        docsBase={docsBase}
+        collection={collection}
         homepage={homepage}
         onNavigation={() => setMobileSidebarOpen(true)}
         onContents={() => setMobileTocOpen(true)}
@@ -152,6 +152,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
 
       {/* Mobile Sidebar Sheet */}
       <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation" frosted={scrollingHeader}>
+        {repository && <DocsRepository repository={repository} card />}
         <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} onNavigate={() => setMobileSidebarOpen(false)} />
       </Sheet>
 
@@ -161,10 +162,10 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       </Sheet>
 
       {/* Main Content Area - Three Column Layout */}
-      <div className={cn('flex pb-8', header ? 'pt-8' : 'pt-[calc(var(--docs-header-height,0rem)+2rem)]')}>
+      <div className={cn('flex pb-8', header || scrollingHeader ? 'pt-8' : 'pt-[calc(var(--docs-header-height,0rem)+2rem)]')}>
         
         {/* Left Sidebar - Docs Navigation Tree (desktop only; resizable and collapsible) */}
-        <DocsPane config={SIDEBAR_PANE} id="docs-sidebar" label="navigation sidebar" className="hidden lg:flex">
+        <DocsPane config={SIDEBAR_PANE} id="docs-sidebar" label="navigation sidebar" className={scrollingHeader ? 'docs-header-sidebar' : 'hidden lg:flex'}>
           {(collapseButton) => (
             <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} headerAction={collapseButton} />
           )}
@@ -221,7 +222,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
             config={TOC_PANE}
             id="docs-toc"
             label="table of contents"
-            className="hidden xl:flex"
+            className={scrollingHeader ? 'docs-header-outline' : 'hidden xl:flex'}
             resizeOnRail={outline?.style !== 'classic'}
           >
             {(collapseButton, resizeHandle) => <TableOfContents headerAction={collapseButton} resizeHandle={resizeHandle} />}

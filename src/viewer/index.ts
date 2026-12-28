@@ -6,6 +6,7 @@ export { DocsIndex, type DocsIndexProps } from './DocsIndex.tsx';
 export { DocsLayout } from './DocsLayout.tsx';
 export { DocsOverview } from './DocsOverview.tsx';
 export { DocsSearch } from './DocsSearch.tsx';
+export { DocsRepository } from './DocsRepository.tsx';
 export { DocsSidebar } from './DocsSidebar.tsx';
 export type { DocsIndex as DocsIndexData, DocTreeNode } from './docsTypes.ts';
 export { DocsViewer, type DocsViewerProps } from './DocsViewer.tsx';

@@ -20,7 +20,7 @@ export function DocsIndex(props: DocsIndexProps) {
   return <CollectionHome key={`${props.collection.id}:${props.collection.indexFile}`} {...props} />;
 }
 function CollectionHome({ collection, folderPath = '', children }: DocsIndexProps) {
-  const { assetUrl, brands } = useDocsEnvironment();
+  const { assetUrl, brands, scrollHeader } = useDocsEnvironment();
   const query = useDocsIndex(collection);
   const [hideCompleted, setHideCompleted] = useCompletedFilter(collection);
   const overview = query.data?.flat[`${folderPath ? `${folderPath}/` : ''}README.md`] ?? query.data?.flat[`${folderPath}/readme.md`];
@@ -42,7 +42,7 @@ function CollectionHome({ collection, folderPath = '', children }: DocsIndexProp
       <p className="text-xs uppercase tracking-widest text-muted-foreground mb-4">{collection.title}</p>
       <h1 className={`overview-title ${root ? 'overview-root-title' : ''} ${titleBrand ? 'brand-heading' : ''}`}>{titleBrand && <BrandIcon brand={titleBrand}/>}<span>{title}</span></h1>
       <p className="text-base text-muted-foreground max-w-3xl leading-relaxed mb-7">{root ? collection.description : overview?.description || `Browse the ${title.toLowerCase()} documentation.`}</p>
-      {root && <div className="max-w-3xl mb-9"><DocsSearch docsBase={collection.docsBase} searchIndexFile={collection.searchIndexFile} prominent /></div>}
+      {root && <div className="max-w-3xl mb-9"><DocsSearch docsBase={collection.docsBase} searchIndexFile={collection.searchIndexFile} prominent shortcut={!scrollHeader} /></div>}
       {root && collection.statusFilter && <label className="flex items-center gap-2 text-sm text-muted-foreground mb-5 min-h-11"><input type="checkbox" checked={hideCompleted} onChange={e => { setHideCompleted(e.target.checked); }} />Hide completed</label>}
       {query.isPending && <div role="status" aria-label="Loading documentation"><span className="sr-only">Loading documentation</span><Skeleton className="h-40 w-full" /></div>}
       {query.isError && <div role="alert" className="flex items-center gap-3 rounded-xl border border-border p-5"><AlertCircle className="h-5 w-5" /><p>Unable to load documentation</p><Button variant="outline" onClick={() => { void query.refetch(); }}>Retry</Button></div>}

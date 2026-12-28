@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DocsEnvironmentProvider, useDocsEnvironment, type DocsLinkProps, type DocsLocation, type DocsTheme } from 'vhcopress/renderer';
 import { DocsIndex, DocsViewer, type DocsCollection } from 'vhcopress/viewer';
+import { GitHubIcon, MoonIcon, SunIcon } from './icons';
 
 const docs: DocsCollection = {
   id: 'docs', docsBase: '/docs', indexFile: '/docs-index.json', searchIndexFile: '/docs-search-index.json',
@@ -44,7 +45,9 @@ function App() {
   const { location, navigate } = useBrowserLocation();
   const [theme, setTheme] = useState<DocsTheme>(() => new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
-  const themeSwitch = <button type="button" className="min-h-11 px-2 text-sm" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>Switch theme</button>;
+  const themeSwitch = <button type="button" className="docs-header-icon" aria-label="Switch theme" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>{theme === 'dark' ? <SunIcon /> : <MoonIcon />}</button>;
+  const siteActions = <nav aria-label="Site"><Link to="/docs">Docs</Link><a href="https://github.com/michielvha/vh-adlc" className="docs-header-icon" aria-label="vh-adlc on GitHub"><GitHubIcon /></a>{themeSwitch}</nav>;
+  const brand = <img src={new URL('./vhco.png', import.meta.url).href} alt="" width={28} height={28} />;
   const header = (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">
       <Link to="/docs">Example documentation</Link>
@@ -54,7 +57,10 @@ function App() {
   const home = /^\/(?:docs\/?)?$/.test(location.pathname);
   const headerMode = new URLSearchParams(window.location.search).get('header');
   return (
-    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'external' ? undefined : header, scrollHeader: headerMode === 'sticky' ? undefined : { actions: themeSwitch }, footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
+    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'external' ? undefined : header,
+      scrollHeader: headerMode === 'sticky' || headerMode === 'external' ? undefined : { title: 'vh-adlc', home: '/', brand, actions: siteActions },
+      repository: new URLSearchParams(window.location.search).get('repository') === 'off' || headerMode === 'external' ? false : { url: 'https://github.com/michielvha/vh-adlc', version: 'v0.77.0', stars: 2, forks: 0 },
+      footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
       {headerMode === 'external' && <div className="fixed inset-x-0 top-0 z-40">{header}</div>}
       {home ? <DocsIndex collection={docs} /> : <DocsViewer collection={docs} />}
     </DocsEnvironmentProvider>

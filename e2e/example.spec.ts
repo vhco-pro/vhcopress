@@ -30,7 +30,7 @@ test('the sidebar moves between pages without a page load', async ({ page }) => 
 
 test('search finds a page by a word in it and opens its section', async ({ page }) => {
   await page.goto('/docs/guides/start');
-  await page.getByRole('button', { name: /Search docs/ }).click();
+  await page.locator('header').getByRole('button', { name: 'Search docs', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search docs' }).fill('kaleidoscope');
   await page.getByRole('dialog').getByRole('button', { name: /Configure the server/ }).click();
   await expect(page).toHaveURL(/\/docs\/guides\/configure/);
