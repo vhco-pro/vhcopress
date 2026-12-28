@@ -47,10 +47,13 @@ test('each collapsed desktop pane gives its space to the article and reopens fro
 test('opening the light navigation drawer keeps focus inside without selecting search or the repository link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/docs/guides/start');
+  // Some hosts define the Tailwind colour tokens directly, without legacy aliases.
+  await page.addStyleTag({ content: ':root { --background: initial; --foreground: initial; --border: initial; --color-background: #fff; --color-foreground: #0f172a; --color-border: #cbd5e1; }' });
   const navigation = page.getByRole('button', { name: 'Navigation' });
   await navigation.click();
   const drawer = page.getByRole('dialog', { name: 'Documentation' });
   await expect(drawer).toBeFocused();
+  await expect(drawer).toHaveCSS('background-color', 'color(srgb 1 1 1 / 0.8)');
   await page.keyboard.press('Tab');
   await expect(drawer.getByRole('link', { name: 'michielvha/vh-adlc on GitHub' })).toBeFocused();
   await page.keyboard.press('Escape');

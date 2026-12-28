@@ -49,9 +49,9 @@
   inset-block: 0.5rem;
   height: calc(100dvh - 1rem);
   width: min(280px, calc(100vw - 1rem));
-  color: var(--foreground);
-  background-color: color-mix(in srgb, var(--background) 80%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  color: var(--color-foreground, var(--foreground));
+  background-color: color-mix(in srgb, var(--color-background, var(--background)) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border, var(--border)) 60%, transparent);
   border-radius: 1rem;
   backdrop-filter: blur(8px);
 }
@@ -84,5 +84,5 @@
 @media (prefers-reduced-motion: reduce) { .docs-scroll-title > *, .docs-theme-switch-check, .docs-theme-switch-check svg { transition: none; } }
 @supports not (backdrop-filter: blur(8px)) {
   .docs-scroll-header { background-color: var(--color-background, var(--background)); }
-  .docs-sheet-glass { background-color: var(--background); }
+  .docs-sheet-glass { background-color: var(--color-background, var(--background)); }
 }
