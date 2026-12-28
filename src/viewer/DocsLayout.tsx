@@ -179,7 +179,11 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       {/* Mobile Sidebar Sheet */}
       <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation" frosted={headerControls}>
         {repository && <DocsRepository repository={repository} card />}
-        <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} searchShortcut={false} onNavigate={() => setMobileSidebarOpen(false)} />
+        <DocsSidebar
+          key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} searchShortcut={false}
+          onNavigate={() => setMobileSidebarOpen(false)}
+          afterSearch={hostControls?.mobileNavigationContent?.(() => setMobileSidebarOpen(false))}
+        />
       </Sheet>
 
       {/* Mobile Table of Contents Sheet */}

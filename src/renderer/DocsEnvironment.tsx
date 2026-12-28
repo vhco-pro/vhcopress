@@ -45,6 +45,8 @@ export interface DocsScrollHeaderOptions {
 export interface DocsHeaderPaneSlots {
   navigation: HTMLElement | null;
   contents: HTMLElement | null;
+  /** Optional site navigation below search in the mobile documentation drawer. */
+  mobileNavigationContent?: (close: () => void) => ReactNode;
 }
 /** Repository metadata supplied by the host; omitted fields stay hidden. */
 export interface DocsRepositoryInfo {

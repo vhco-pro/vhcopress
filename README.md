@@ -127,8 +127,10 @@ Pass the header's navigation and contents mount elements through `DocsEnvironmen
 `null` before those elements mount. Put `data-docs-host-header` on the common ancestor of the host
 header and docs viewer. The viewer renders its pane buttons into those elements. It uses drawers
 below the host layout's pane breakpoints (1024px for navigation and 1280px for contents) and gives
-the article the full space of a collapsed pane. Set `--docs-header-height` to the height the host
-header occupies, including any gap above it.
+the article the full space of a collapsed pane. Use `mobileNavigationContent` to place site links
+and controls below search in the navigation drawer. Its callback receives a function that closes
+the drawer. Set `--docs-header-height` to the height the host header occupies, including any gap
+above it.
 
 The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
 the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.
