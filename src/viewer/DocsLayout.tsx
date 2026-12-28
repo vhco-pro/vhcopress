@@ -33,7 +33,10 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
   useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const sidebarPane = useRef<DocsPaneHandle>(null);
   const tocPane = useRef<DocsPaneHandle>(null);
+  const headerNavigation = useRef<HTMLButtonElement>(null);
+  const headerContents = useRef<HTMLButtonElement>(null);
 
   // Scroll to top when navigating to a new doc (sidebar, breadcrumbs, prev/next, in-content links).
   // useLayoutEffect runs synchronously before paint to avoid scroll flicker.
@@ -126,7 +129,12 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         title={pageTitle}
         collection={collection}
         homepage={homepage}
-        onNavigation={() => setMobileSidebarOpen(true)}
+        navigationButton={headerNavigation}
+        contentsButton={headerContents}
+        onNavigation={() => {
+          if (window.matchMedia('(min-width: 76.25rem)').matches) sidebarPane.current?.toggle();
+          else setMobileSidebarOpen(true);
+        }}
         onContents={() => {
           if (window.matchMedia('(min-width: 60rem)').matches) tocPane.current?.toggle();
           else setMobileTocOpen(true);
@@ -169,7 +177,14 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       <div className={cn('flex pb-8', header || scrollingHeader ? 'pt-8' : 'pt-[calc(var(--docs-header-height,0rem)+2rem)]')}>
         
         {/* Left Sidebar - Docs Navigation Tree (desktop only; resizable and collapsible) */}
-        <DocsPane config={SIDEBAR_PANE} id="docs-sidebar" label="navigation sidebar" className={scrollingHeader ? 'docs-header-sidebar' : 'hidden lg:flex'}>
+        <DocsPane
+          ref={sidebarPane}
+          config={SIDEBAR_PANE}
+          id="docs-sidebar"
+          label="navigation sidebar"
+          className={scrollingHeader ? 'docs-header-sidebar' : 'hidden lg:flex'}
+          reopenButton={scrollingHeader ? headerNavigation : undefined}
+        >
           {(collapseButton) => (
             <>
               {repository && !scrollingHeader && <DocsRepository repository={repository} card />}
@@ -231,6 +246,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
             id="docs-toc"
             label="table of contents"
             className={scrollingHeader ? 'docs-header-outline' : 'hidden xl:flex'}
+            reopenButton={scrollingHeader ? headerContents : undefined}
             resizeOnRail={outline?.style !== 'classic'}
           >
             {(collapseButton, resizeHandle) => <TableOfContents headerAction={collapseButton} resizeHandle={resizeHandle} />}

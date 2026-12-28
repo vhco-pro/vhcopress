@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { cn } from '../renderer/cn.ts';
+import { useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 
 const SIDES = {
   left: 'left-0 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left',
@@ -11,13 +12,20 @@ const SIDES = {
 
 /** A drawer at one edge of the screen, for the panes on small screens. */
 export function Sheet({ open, onOpenChange, side, title, children, frosted = false }: { open: boolean; onOpenChange: (open: boolean) => void; side: keyof typeof SIDES; title: string; children: ReactNode; frosted?: boolean }) {
+  const { theme } = useDocsEnvironment();
+  const content = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={cn("fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", frosted && 'docs-sheet-overlay-glass')} />
-        <DialogPrimitive.Content data-side={side} aria-describedby={undefined}
-          onOpenAutoFocus={() => { if (frosted) returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
+        <DialogPrimitive.Overlay data-docs-theme={frosted ? theme : undefined} className={cn("fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", frosted && 'docs-sheet-overlay-glass')} />
+        <DialogPrimitive.Content ref={content} data-side={side} aria-describedby={undefined}
+          onOpenAutoFocus={event => {
+            if (!frosted) return;
+            returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            event.preventDefault();
+            content.current?.focus({ preventScroll: true });
+          }}
           onCloseAutoFocus={event => {
             if (!frosted) return;
             event.preventDefault();

@@ -11,8 +11,13 @@ Below 1220px, the menu button opens the approved inset glass navigation drawer. 
 navigation with one Ctrl/Cmd+K shortcut owner. The header has no duplicate search action.
 
 The header's page-contents icon opens a contents drawer below 960px. On larger screens it appears
-only while the outline is collapsed. Restoring the outline hides the header icon and transfers
-focus to the outline's own close button. The pane retains its existing width, storage and controls.
+only while the outline is collapsed. At 1220px and wider the navigation button works the same
+way for the left pane. Each collapsed pane gives its full width to the article and keeps its
+saved width for reopening. Focus follows the active control from the pane to the header and back.
+The legacy header layout still uses the panes' own rails.
+
+The light drawer uses a lighter backdrop. Its search row shares the drawer surface, and the
+dialog takes initial focus so no control is highlighted on open.
 
 The preview uses the actual vh-adlc logo, its Docs link and a controlled pill theme switch. The
 logo matches `docs/assets/vhco.png` and the existing vh-adlc site's `site/public/vhco.png` byte for

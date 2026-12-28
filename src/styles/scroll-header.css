@@ -39,6 +39,8 @@
 .docs-theme-switch[aria-checked='true'] .docs-theme-switch-sun { opacity: 0; }
 .docs-theme-switch[aria-checked='true'] .docs-theme-switch-moon { opacity: 1; }
 .docs-header-sidebar, .docs-header-outline { display: none; }
+/* A collapsed integrated pane yields the entire column and opens from the header. */
+[data-docs-scroll-header] :is(.docs-header-sidebar, .docs-header-outline)[data-collapsed='true'] { display: none; }
 .docs-scroll-header :is(a, button):focus-visible, .docs-theme-switch:focus-visible { outline: 2px solid var(--color-ring, var(--ring)); outline-offset: 2px; }
 [data-docs-scroll-header] .docs-main { padding-top: 1rem; }
 [data-docs-scroll-header] .markdown-content :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: calc(var(--docs-header-height) + 1rem); }
@@ -56,9 +58,12 @@
 }
 .docs-sheet-glass[data-side='left'] { left: 0.5rem; }
 .docs-sheet-glass[data-side='right'] { right: 0.5rem; }
+.docs-sheet-glass:focus { outline: none; }
 .docs-sheet-glass > .docs-sheet-body { height: calc(100% - 4rem); }
+.docs-sheet-glass .docs-sidebar-tools { position: static; background: transparent; }
 .docs-sheet-glass .docs-sheet-close { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; top: 0.5rem; right: 0.5rem; }
 .docs-sheet-overlay-glass { background-color: rgb(0 0 0 / 35%); }
+.docs-sheet-overlay-glass[data-docs-theme='light'] { background-color: rgb(0 0 0 / 18%); }
 
 .docs-repository { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; color: inherit; text-decoration: none; font-size: 12px; line-height: 1.25; }
 .docs-repository-logo { width: 28px; height: 28px; flex-shrink: 0; }
@@ -77,7 +82,7 @@
   [data-docs-scroll-header]:has(#docs-toc[data-collapsed='false']) .docs-header-contents { display: none; }
 }
 @media (width >= 76.25rem) {
-  .docs-header-menu { display: none; }
+  [data-docs-scroll-header]:has(#docs-sidebar[data-collapsed='false']) .docs-header-menu { display: none; }
   .docs-header-default-brand, .docs-header-sidebar { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { .docs-scroll-title > *, .docs-theme-switch-check, .docs-theme-switch-check svg { transition: none; } }

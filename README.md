@@ -77,9 +77,9 @@ For a single frosted header with its own navigation and page-contents controls, 
 This replaces the `header` slot and the separate mobile navigation row. The same header stays in
 place while scrolling: its site name animates to the page title when the page heading passes beneath
 it. Returning to the top restores the site name. The controls remain mounted and keep keyboard
-focus. The header's "On this page" icon toggles the outline panel on desktop and opens the contents
-drawer on phones. It hides while the desktop outline is expanded and reappears after collapse;
-restoring the outline transfers focus to its close button.
+focus. On desktop, collapsing either pane gives its space to the article and moves its reopen
+button into the header. Each button disappears when its pane is restored, and focus moves to
+the pane's close button.
 
 ```tsx
 <DocsEnvironmentProvider value={{

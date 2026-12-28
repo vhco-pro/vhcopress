@@ -1,5 +1,5 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { BookOpen, List, Menu } from 'lucide-react';
 import { useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
 import { DocsRepository } from './DocsRepository.tsx';
@@ -8,13 +8,15 @@ import type { DocsCollection } from './docsCollection.ts';
 interface DocsScrollHeaderProps {
   title: string;
   collection: DocsCollection;
+  navigationButton: Ref<HTMLButtonElement>;
+  contentsButton: Ref<HTMLButtonElement>;
   onNavigation: () => void;
   onContents: () => void;
   homepage: boolean;
 }
 
 /** One persistent header. Only its title changes as the page heading passes beneath it. */
-export function DocsScrollHeader({ title, collection, onNavigation, onContents, homepage }: DocsScrollHeaderProps) {
+export function DocsScrollHeader({ title, collection, navigationButton, contentsButton, onNavigation, onContents, homepage }: DocsScrollHeaderProps) {
   const { scrollHeader, repository, Link, location } = useDocsEnvironment();
   const header = useRef<HTMLElement>(null);
   const [reading, setReading] = useState(false);
@@ -49,7 +51,7 @@ export function DocsScrollHeader({ title, collection, onNavigation, onContents, 
   return <>
     <header ref={header} className="docs-layout-header docs-scroll-header" aria-label="Documentation">
       <div className="docs-header-inner">
-        <button type="button" className="docs-header-icon docs-header-menu" onClick={onNavigation} aria-label="Navigation" aria-haspopup="dialog">
+        <button ref={navigationButton} type="button" className="docs-header-icon docs-header-menu" onClick={onNavigation} aria-label="Navigation">
           <Menu aria-hidden="true" />
         </button>
         <Link to={home} className={scrollHeader?.brand ? 'docs-header-brand' : 'docs-header-icon docs-header-default-brand'} aria-label={`${siteTitle} home`}>
@@ -61,7 +63,7 @@ export function DocsScrollHeader({ title, collection, onNavigation, onContents, 
         </div>
         <div className="docs-header-actions">{scrollHeader?.actions}</div>
         {repository && <div className="docs-header-repository"><DocsRepository repository={repository} /></div>}
-        {!homepage && <button type="button" className="docs-header-icon docs-header-contents" onClick={onContents} aria-label="On this page" title="On this page">
+        {!homepage && <button ref={contentsButton} type="button" className="docs-header-icon docs-header-contents" onClick={onContents} aria-label="On this page" title="On this page">
           <List aria-hidden="true" />
         </button>}
       </div>

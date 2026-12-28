@@ -344,7 +344,7 @@ export function DocsSidebar({ className, onNavigate, collection, showSearch = tr
   return (
     <nav className={cn('px-4 pb-4', !showSearch && !headerAction && 'pt-4', className)}>
       {/* Keep the pane action reachable even when search lives on the homepage. */}
-      {(showSearch || headerAction) && <div className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-background px-4 pb-3 pt-4">
+      {(showSearch || headerAction) && <div className="docs-sidebar-tools sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-background px-4 pb-3 pt-4">
         {headerAction}
         {showSearch && <div className="min-w-0 flex-1">
           <DocsSearch
