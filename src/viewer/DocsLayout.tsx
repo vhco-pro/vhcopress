@@ -1,7 +1,8 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 
 import { type ReactNode, useState, useLayoutEffect, useMemo, useRef } from 'react';
-import { Menu, List } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Menu, List, PanelLeft } from 'lucide-react';
 import { cn } from '../renderer/cn.ts';
 import { Button } from './Button.tsx';
 import { docLabel, docUrl, findDirectory, pathInCollection, useDocsIndex, type DocsCollection } from './docsCollection.ts';
@@ -26,8 +27,10 @@ interface DocsLayoutProps {
 
 export function DocsLayout({ children, collection, homepage = false }: DocsLayoutProps) {
   const { docsBase } = collection;
-  const { location, Link, header, scrollHeader, repository, footer, directives, staticRender, outline } = useDocsEnvironment();
+  const { location, Link, header, scrollHeader, headerPaneSlots, repository, footer, directives, staticRender, outline } = useDocsEnvironment();
   const scrollingHeader = !!scrollHeader;
+  const hostControls = scrollingHeader ? undefined : headerPaneSlots;
+  const headerControls = scrollingHeader || !!hostControls;
   const environment = useMemo(() => ({ directives: { codeExplorer: CodeExplorer, codeSnippet: GitHubSnippet, ...directives } }), [directives]);
   const { data: index } = useDocsIndex(collection);
   useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
@@ -117,9 +120,27 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
   const currentPage = index && Object.values(index.flat).find(node => node.type === 'file' && docUrl(docsBase, node.path) === currentPath);
   const directory = index && findDirectory(index.tree, pathInCollection(docsBase, currentPath));
   const pageTitle = currentPage ? docLabel(currentPage) : directory ? docLabel(directory) : collection.title;
+  const openNavigation = () => {
+    if (window.matchMedia(hostControls ? '(min-width: 64rem)' : '(min-width: 76.25rem)').matches) sidebarPane.current?.toggle();
+    else setMobileSidebarOpen(true);
+  };
+  const openContents = () => {
+    if (window.matchMedia(hostControls ? '(min-width: 80rem)' : '(min-width: 60rem)').matches) tocPane.current?.toggle();
+    else setMobileTocOpen(true);
+  };
+  const navigationControl = (
+    <button ref={headerNavigation} type="button" className="docs-header-icon docs-header-menu" onClick={openNavigation} aria-label="Navigation" title="Documentation navigation">
+      {hostControls ? <PanelLeft aria-hidden="true" /> : <Menu aria-hidden="true" />}
+    </button>
+  );
+  const contentsControl = !homepage && (
+    <button ref={headerContents} type="button" className="docs-header-icon docs-header-contents" onClick={openContents} aria-label="On this page" title="On this page">
+      <List aria-hidden="true" />
+    </button>
+  );
 
   return (
-    <div className="min-h-screen bg-background" data-docs-scroll-header={scrollingHeader ? '' : undefined}>
+    <div className="min-h-screen bg-background" data-docs-scroll-header={scrollingHeader ? '' : undefined} data-docs-host-panes={hostControls ? '' : undefined}>
       {/* A header passed here stays in the page flow and sticks to the top, so the
           columns start below it at whatever height it has. --docs-header-height only
           places what must clear it while scrolling: the sticky panes, the mobile docs
@@ -128,20 +149,13 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       {scrollingHeader ? <DocsScrollHeader
         title={pageTitle}
         collection={collection}
-        homepage={homepage}
-        navigationButton={headerNavigation}
-        contentsButton={headerContents}
-        onNavigation={() => {
-          if (window.matchMedia('(min-width: 76.25rem)').matches) sidebarPane.current?.toggle();
-          else setMobileSidebarOpen(true);
-        }}
-        onContents={() => {
-          if (window.matchMedia('(min-width: 60rem)').matches) tocPane.current?.toggle();
-          else setMobileTocOpen(true);
-        }}
+        navigationControl={navigationControl}
+        contentsControl={contentsControl}
       /> : header && <div className="docs-layout-header sticky top-0 z-40">{header}</div>}
+      {!staticRender && hostControls?.navigation && createPortal(navigationControl, hostControls.navigation)}
+      {!staticRender && hostControls?.contents && createPortal(contentsControl, hostControls.contents)}
       {/* Mobile Navigation Bar - visible below lg breakpoint */}
-      {!scrollingHeader && <div className="lg:hidden fixed top-[calc(var(--docs-header-height,0rem)+0.5rem)] left-0 right-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border/40 px-4 py-2 flex items-center justify-between gap-2">
+      {!headerControls && <div className="lg:hidden fixed top-[calc(var(--docs-header-height,0rem)+0.5rem)] left-0 right-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border/40 px-4 py-2 flex items-center justify-between gap-2">
         <Button
           variant="ghost"
           size="sm"
@@ -163,14 +177,14 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       </div>}
 
       {/* Mobile Sidebar Sheet */}
-      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation" frosted={scrollingHeader}>
+      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation" frosted={headerControls}>
         {repository && <DocsRepository repository={repository} card />}
         <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} searchShortcut={false} onNavigate={() => setMobileSidebarOpen(false)} />
       </Sheet>
 
       {/* Mobile Table of Contents Sheet */}
-      <Sheet open={mobileTocOpen} onOpenChange={setMobileTocOpen} side="right" title="On this page" frosted={scrollingHeader}>
-        <TableOfContents key={location.pathname} hideHeader onNavigate={scrollingHeader ? () => setMobileTocOpen(false) : undefined} />
+      <Sheet open={mobileTocOpen} onOpenChange={setMobileTocOpen} side="right" title="On this page" frosted={headerControls}>
+        <TableOfContents key={location.pathname} hideHeader onNavigate={headerControls ? () => setMobileTocOpen(false) : undefined} />
       </Sheet>
 
       {/* Main Content Area - Three Column Layout */}
@@ -182,8 +196,8 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
           config={SIDEBAR_PANE}
           id="docs-sidebar"
           label="navigation sidebar"
-          className={scrollingHeader ? 'docs-header-sidebar' : 'hidden lg:flex'}
-          reopenButton={scrollingHeader ? headerNavigation : undefined}
+          className={scrollingHeader ? 'docs-header-sidebar' : hostControls ? 'docs-host-sidebar' : 'hidden lg:flex'}
+          reopenButton={headerControls ? headerNavigation : undefined}
         >
           {(collapseButton) => (
             <>
@@ -245,8 +259,8 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
             config={TOC_PANE}
             id="docs-toc"
             label="table of contents"
-            className={scrollingHeader ? 'docs-header-outline' : 'hidden xl:flex'}
-            reopenButton={scrollingHeader ? headerContents : undefined}
+            className={scrollingHeader ? 'docs-header-outline' : hostControls ? 'docs-host-outline' : 'hidden xl:flex'}
+            reopenButton={headerControls ? headerContents : undefined}
             resizeOnRail={outline?.style !== 'classic'}
           >
             {(collapseButton, resizeHandle) => <TableOfContents headerAction={collapseButton} resizeHandle={resizeHandle} />}

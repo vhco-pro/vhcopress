@@ -40,6 +40,12 @@ export interface DocsScrollHeaderOptions {
   /** Host controls, such as a theme switch or repository link. */
   actions?: ReactNode;
 }
+
+/** Mount points inside a host-owned header. Null targets are valid during prerendering. */
+export interface DocsHeaderPaneSlots {
+  navigation: HTMLElement | null;
+  contents: HTMLElement | null;
+}
 /** Repository metadata supplied by the host; omitted fields stay hidden. */
 export interface DocsRepositoryInfo {
   url: string;
@@ -69,6 +75,8 @@ export interface DocsEnvironment {
   header?: ReactNode;
   /** Opt in to the integrated header instead of `header` and the separate mobile navigation row. */
   scrollHeader?: DocsScrollHeaderOptions;
+  /** Use the site's header for pane controls and omit the separate mobile navigation row. */
+  headerPaneSlots?: DocsHeaderPaneSlots;
   /** Full badge in wide integrated headers, drawer on small screens; false opts out. */
   repository?: DocsRepositoryInfo | false;
   footer?: ReactNode;
