@@ -48,7 +48,9 @@ for (const theme of ['light', 'dark']) {
         await expect(drawer).toBeHidden();
         await expect(navigation).toBeFocused();
       }
-      await expect(header.getByRole('button', { name: 'On this page', exact: true })).toBeVisible();
+      const contents = header.getByRole('button', { name: 'On this page', exact: true });
+      if (width < 960) await expect(contents).toBeVisible();
+      else await expect(contents).toBeHidden();
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(siteTitle).toHaveCSS('opacity', '1');
       await expect(pageTitle).toHaveCSS('opacity', '0');
@@ -112,7 +114,7 @@ for (const width of [390, 1440]) {
     await page.goto('/docs/guides/start?theme=dark');
     const header = page.getByRole('banner', { name: 'Documentation', exact: true });
     if (width < 1220) await header.getByRole('button', { name: 'Navigation' }).click();
-    const scope = width < 1220 ? page.getByRole('dialog', { name: 'Documentation' }) : page.locator('#docs-sidebar');
+    const scope = width < 960 ? page.getByRole('dialog', { name: 'Documentation' }) : header;
     const repository = scope.getByRole('link', { name: 'michielvha/vh-adlc on GitHub', exact: true });
     await expect(repository).toBeVisible();
     await expect(repository).toHaveCSS('color', 'rgb(248, 250, 252)');

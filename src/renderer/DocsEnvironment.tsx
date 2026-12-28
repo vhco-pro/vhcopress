@@ -69,7 +69,7 @@ export interface DocsEnvironment {
   header?: ReactNode;
   /** Opt in to the integrated header instead of `header` and the separate mobile navigation row. */
   scrollHeader?: DocsScrollHeaderOptions;
-  /** A configured repository appears in the navigation sidebar and drawer; false opts out. */
+  /** Full badge in wide integrated headers, drawer on small screens; false opts out. */
   repository?: DocsRepositoryInfo | false;
   footer?: ReactNode;
   /** Built files by URL, for prerendering. */

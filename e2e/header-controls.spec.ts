@@ -7,7 +7,17 @@ for (const width of [390, 980, 1440]) {
     await page.goto('/docs/guides/start?theme=dark');
     await expect(page.locator('main h1')).toBeVisible();
     const header = page.getByRole('banner', { name: 'Documentation', exact: true });
-    await expect(header.locator('.docs-repository'), 'repository details belong in navigation, not twice in the header').toHaveCount(0);
+    await expect(header.locator('.docs-header-social')).toHaveCount(0);
+    await expect(header.getByRole('link', { name: 'vh-adlc on GitHub', exact: true })).toHaveCount(0);
+    const repository = header.locator('.docs-repository');
+    if (width >= 960) {
+      await expect(repository, 'wide headers must show the full repository badge instead of a standalone logo').toBeVisible();
+      await expect(repository).toContainText('michielvha/vh-adlc');
+      await expect(repository).toContainText('v0.77.0');
+      await expect(repository.getByLabel('2 stars')).toBeVisible();
+      await expect(repository.getByLabel('0 forks')).toBeVisible();
+      await expect(page.locator('#docs-sidebar .docs-repository')).toHaveCount(0);
+    } else await expect(repository).toBeHidden();
     await expect(header.getByRole('button', { name: /Search docs/ })).toHaveCount(0);
     const toggle = header.getByRole('switch', { name: 'Dark mode' });
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
@@ -21,17 +31,18 @@ for (const width of [390, 980, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 
     const contents = header.getByRole('button', { name: 'On this page', exact: true });
-    await expect(contents).toBeVisible();
     if (width >= 960) {
+      await expect(contents).toBeHidden();
       const pane = page.locator('#docs-toc');
       await pane.getByRole('button', { name: 'Collapse table of contents' }).click();
       await expect(pane).toHaveAttribute('data-collapsed', 'true');
+      await expect(contents).toBeVisible();
       await contents.click();
       await expect(pane).toHaveAttribute('data-collapsed', 'false');
-      await expect(contents).toBeFocused();
-      await contents.click();
-      await expect(pane).toHaveAttribute('data-collapsed', 'true');
+      await expect(contents).toBeHidden();
+      await expect(pane.getByRole('button', { name: 'Collapse table of contents' })).toBeFocused();
     } else {
+      await expect(contents).toBeVisible();
       await contents.click();
       await expect(page.getByRole('dialog', { name: 'On this page' })).toBeVisible();
       await page.keyboard.press('Escape');

@@ -78,7 +78,8 @@ This replaces the `header` slot and the separate mobile navigation row. The same
 place while scrolling: its site name animates to the page title when the page heading passes beneath
 it. Returning to the top restores the site name. The controls remain mounted and keep keyboard
 focus. The header's "On this page" icon toggles the outline panel on desktop and opens the contents
-drawer on phones. It remains reachable after the outline is collapsed.
+drawer on phones. It hides while the desktop outline is expanded and reappears after collapse;
+restoring the outline transfers focus to its close button.
 
 ```tsx
 <DocsEnvironmentProvider value={{
@@ -102,7 +103,9 @@ is open. The host supplies its existing logo, colours and fonts. `DocsThemeSwitc
 `vhcopress/viewer`, is a controlled pill switch with a sliding sun/moon thumb;
 its `theme` and `onThemeChange` connect to the host's existing theme state.
 
-A configured `repository` appears by default in the navigation sidebar and drawer. Set
+A configured `repository` appears as the full badge in the integrated header from 960px upwards,
+and in the navigation drawer on smaller screens. There is no separate standalone GitHub button
+or duplicate desktop-sidebar badge. Hosts using a custom header keep the badge in navigation. Set
 `repository: false` to omit it. The object accepts
 `url`, optional `name`, `version`, `stars` and `forks`. The host supplies metadata; the component does
 not make GitHub API calls or invent missing counts. `DocsRepository` from `vhcopress/viewer` can
@@ -112,6 +115,9 @@ Omitting `scrollHeader` retains the sticky header and existing drawer presentati
 Markdown renderer and its code blocks do not use this option. The example enables it by default;
 `?header=sticky` shows the original layout, `?header=external` the fixed-host integration, and
 `?repository=off` hides the repository badge.
+
+Previous/next page cards share a row whenever their title widths fit the reading column. Longer
+titles wrap the cards onto separate rows, including on narrow screens.
 
 The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
 the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.

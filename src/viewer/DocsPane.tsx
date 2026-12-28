@@ -150,8 +150,6 @@ const TOGGLE_BUTTON_CLASS =
  */
 export function DocsPane({ ref, config, id, label, className, resizeOnRail = config.side === 'right', children }: DocsPaneProps) {
   const pane = useDocsPane(config);
-  // A persistent header control can restore a collapsed pane without moving focus into it.
-  useImperativeHandle(ref, () => ({ toggle: pane.toggleCollapsed }));
   const isLeft = config.side === 'left';
   const edgeClass = isLeft ? 'border-r' : 'border-l';
   const contentId = `${id}-content`;
@@ -167,7 +165,10 @@ export function DocsPane({ ref, config, id, label, className, resizeOnRail = con
   const toggle = () => {
     const collapsed = pane.toggleCollapsed();
     (collapsed ? expandButtonRef : collapseButtonRef).current?.focus();
+    return collapsed;
   };
+  // The header control yields to the pane's close button when the pane is restored.
+  useImperativeHandle(ref, () => ({ toggle }));
 
   const collapseButton = (
     <Button

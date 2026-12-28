@@ -146,6 +146,10 @@ button.docs-nav-tint:hover {
   margin-inline: auto;
 }
 
+/* Navigation cards share the row whenever their intrinsic title widths fit the reading column. */
+.docs-page-nav-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+.docs-page-nav-link { flex: 1 1 max-content; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+
 /* A centred text track between two flexible gutters. */
 .markdown-content.docs-article {
   display: grid;

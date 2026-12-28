@@ -172,7 +172,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         <DocsPane config={SIDEBAR_PANE} id="docs-sidebar" label="navigation sidebar" className={scrollingHeader ? 'docs-header-sidebar' : 'hidden lg:flex'}>
           {(collapseButton) => (
             <>
-              {repository && <DocsRepository repository={repository} card />}
+              {repository && !scrollingHeader && <DocsRepository repository={repository} card />}
               <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} headerAction={collapseButton} />
             </>
           )}
