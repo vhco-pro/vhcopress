@@ -1,6 +1,18 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 import { expect, test } from '@playwright/test';
 
+test('the selected theme switch keeps a neutral track and uses the host accent on its border', async ({ page }) => {
+  await page.goto('/docs/guides/start?theme=dark');
+  const toggle = page.getByRole('switch', { name: 'Dark mode' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(toggle).toHaveCSS('background-color', 'rgb(30, 41, 59)');
+  await expect(toggle.locator('.docs-theme-switch-moon')).toHaveCSS('color', 'rgb(248, 250, 252)');
+  await page.addStyleTag({ content: ':root { --docs-control-accent: #3386d8; }' });
+  await toggle.hover();
+  await expect(toggle).toHaveCSS('border-top-color', 'rgb(51, 134, 216)');
+  await expect(toggle).toHaveCSS('background-color', 'rgb(30, 41, 59)');
+});
+
 for (const width of [390, 980, 1440]) {
   test(`header controls avoid duplicate search and repository details at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

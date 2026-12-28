@@ -102,8 +102,9 @@ drawer below 960px. Search lives in navigation, with a single Ctrl/Cmd+K shortcu
 is open. The host supplies its existing logo, colours and fonts. `DocsThemeSwitch`, exported from
 `vhcopress/viewer`, is a controlled pill switch with a sliding sun/moon thumb;
 its `theme` and `onThemeChange` connect to the host's existing theme state.
-The switch highlight and the integrated navigation's scrollbars and text selection use the host's
-primary colour token.
+The switch keeps its neutral track and uses an accent on its border. The same accent highlights
+the integrated navigation's scrollbars and text selection. It defaults to the host's primary
+colour. Set `--docs-control-accent` on the page root to override it for these controls.
 
 A configured `repository` appears as the full badge in the integrated header from 960px upwards,
 and in the navigation drawer on smaller screens. There is no separate standalone GitHub button
