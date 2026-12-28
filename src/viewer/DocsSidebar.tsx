@@ -17,6 +17,8 @@ interface DocsSidebarProps {
   onNavigate?: () => void;
   /** Desktop pane collapse button, retained when homepage search lives in main. */
   headerAction?: ReactNode;
+  /** One persistent search owns the shortcut; temporary drawers leave it to that search. */
+  searchShortcut?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -64,9 +66,9 @@ function NavIcon({ icon, policy }: { icon?: string; policy?: BrandLogoPolicy }) 
   return brand ? <BrandIcon brand={brand} className="h-4 w-4 text-base" /> : <FileText className="h-4 w-4 shrink-0" />;
 }
 
-export function DocsSidebar({ className, onNavigate, collection, showSearch = true, headerAction }: DocsSidebarProps) {
+export function DocsSidebar({ className, onNavigate, collection, showSearch = true, headerAction, searchShortcut = true }: DocsSidebarProps) {
   const { docsBase } = collection;
-  const { location, navigate, Link, brands, scrollHeader } = useDocsEnvironment();
+  const { location, navigate, Link, brands } = useDocsEnvironment();
   const { data: index, isPending: loading } = useDocsIndex(collection);
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set());
   const isInternal = !!collection.statusFilter;
@@ -348,7 +350,7 @@ export function DocsSidebar({ className, onNavigate, collection, showSearch = tr
           <DocsSearch
             docsBase={docsBase}
             searchIndexFile={collection.searchIndexFile}
-            shortcut={!scrollHeader}
+            shortcut={searchShortcut}
           />
         </div>}
       </div>}

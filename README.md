@@ -73,11 +73,12 @@ keeps it there while the page scrolls. The columns start below it at its real he
 header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
 `header`, and the viewer starts its columns `--docs-header-height` below the top.
 
-For a single frosted header with its own navigation and search controls, set `scrollHeader`.
+For a single frosted header with its own navigation and page-contents controls, set `scrollHeader`.
 This replaces the `header` slot and the separate mobile navigation row. The same header stays in
 place while scrolling: its site name animates to the page title when the page heading passes beneath
 it. Returning to the top restores the site name. The controls remain mounted and keep keyboard
-focus. On phones, page contents opens from a floating button near the bottom of the screen.
+focus. The header's "On this page" icon toggles the outline panel on desktop and opens the contents
+drawer on phones. It remains reachable after the outline is collapsed.
 
 ```tsx
 <DocsEnvironmentProvider value={{
@@ -85,7 +86,7 @@ focus. On phones, page contents opens from a floating button near the bottom of 
     title: 'My project',
     home: '/',
     brand: <img src="/logo.svg" alt="" width={28} height={28} />,
-    actions: <ThemeSwitch />,
+    actions: <DocsThemeSwitch theme={theme} onThemeChange={setTheme} />,
   },
   repository: { url: 'https://github.com/owner/project' },
 }}>
@@ -96,10 +97,13 @@ focus. On phones, page contents opens from a floating button near the bottom of 
 `scrollHeader.title` defaults to the collection title, and `home` to the collection root. The
 header is `3rem` tall; override `--docs-scroll-header-height` to change it. Panes and heading links
 account for that height. Navigation uses the inset glass drawer below 1220px; page contents uses a
-drawer below 960px. The host supplies its existing theme controls, logo, colours and fonts.
+drawer below 960px. Search lives in navigation, with a single Ctrl/Cmd+K shortcut even when a drawer
+is open. The host supplies its existing logo, colours and fonts. `DocsThemeSwitch`, exported from
+`vhcopress/viewer`, is a controlled pill switch with a sliding sun/moon thumb;
+its `theme` and `onThemeChange` connect to the host's existing theme state.
 
-A configured `repository` appears by default beside the header search on desktop and in the
-navigation drawer. Set `repository: false` to omit it, for example in Stackweaver. The object accepts
+A configured `repository` appears by default in the navigation sidebar and drawer. Set
+`repository: false` to omit it. The object accepts
 `url`, optional `name`, `version`, `stars` and `forks`. The host supplies metadata; the component does
 not make GitHub API calls or invent missing counts. `DocsRepository` from `vhcopress/viewer` can
 also be placed directly in a custom header, with `card` for the drawer presentation.

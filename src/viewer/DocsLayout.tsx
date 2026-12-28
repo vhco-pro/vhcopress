@@ -1,6 +1,6 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 
-import { type ReactNode, useState, useLayoutEffect, useMemo } from 'react';
+import { type ReactNode, useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Menu, List } from 'lucide-react';
 import { cn } from '../renderer/cn.ts';
 import { Button } from './Button.tsx';
@@ -8,7 +8,7 @@ import { docLabel, docUrl, findDirectory, pathInCollection, useDocsIndex, type D
 import { DocsSidebar } from './DocsSidebar.tsx';
 import { TableOfContents } from './TableOfContents.tsx';
 import { DocNavigation } from './DocNavigation.tsx';
-import { DocsPane } from './DocsPane.tsx';
+import { DocsPane, type DocsPaneHandle } from './DocsPane.tsx';
 import { SIDEBAR_PANE, TOC_PANE } from './docsPanes.ts';
 import { Sheet } from './Sheet.tsx';
 import { CodeExplorer } from './CodeExplorer.tsx';
@@ -33,6 +33,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
   useDocHead(location.pathname, docsBase, index, collection.seo, staticRender);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const tocPane = useRef<DocsPaneHandle>(null);
 
   // Scroll to top when navigating to a new doc (sidebar, breadcrumbs, prev/next, in-content links).
   // useLayoutEffect runs synchronously before paint to avoid scroll flicker.
@@ -126,7 +127,10 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         collection={collection}
         homepage={homepage}
         onNavigation={() => setMobileSidebarOpen(true)}
-        onContents={() => setMobileTocOpen(true)}
+        onContents={() => {
+          if (window.matchMedia('(min-width: 60rem)').matches) tocPane.current?.toggle();
+          else setMobileTocOpen(true);
+        }}
       /> : header && <div className="docs-layout-header sticky top-0 z-40">{header}</div>}
       {/* Mobile Navigation Bar - visible below lg breakpoint */}
       {!scrollingHeader && <div className="lg:hidden fixed top-[calc(var(--docs-header-height,0rem)+0.5rem)] left-0 right-0 z-30 bg-background/95 backdrop-blur-xs border-b border-border/40 px-4 py-2 flex items-center justify-between gap-2">
@@ -153,7 +157,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
       {/* Mobile Sidebar Sheet */}
       <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} side="left" title="Documentation" frosted={scrollingHeader}>
         {repository && <DocsRepository repository={repository} card />}
-        <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} onNavigate={() => setMobileSidebarOpen(false)} />
+        <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} searchShortcut={false} onNavigate={() => setMobileSidebarOpen(false)} />
       </Sheet>
 
       {/* Mobile Table of Contents Sheet */}
@@ -167,7 +171,10 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         {/* Left Sidebar - Docs Navigation Tree (desktop only; resizable and collapsible) */}
         <DocsPane config={SIDEBAR_PANE} id="docs-sidebar" label="navigation sidebar" className={scrollingHeader ? 'docs-header-sidebar' : 'hidden lg:flex'}>
           {(collapseButton) => (
-            <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} headerAction={collapseButton} />
+            <>
+              {repository && <DocsRepository repository={repository} card />}
+              <DocsSidebar key={`${collection.id}:${collection.indexFile}`} collection={collection} showSearch={!homepage} headerAction={collapseButton} />
+            </>
           )}
         </DocsPane>
 
@@ -219,6 +226,7 @@ export function DocsLayout({ children, collection, homepage = false }: DocsLayou
         {/* Right Sidebar - Table of Contents (desktop only; resizable and collapsible) */}
         {!homepage && (
           <DocsPane
+            ref={tocPane}
             config={TOC_PANE}
             id="docs-toc"
             label="table of contents"

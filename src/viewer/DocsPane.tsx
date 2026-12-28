@@ -4,9 +4,11 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
   useCallback,
   useRef,
   useState,
+  useImperativeHandle,
 } from 'react';
 import { flushSync } from 'react-dom';
 import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react';
@@ -110,7 +112,10 @@ function useDocsPane(config: PaneConfig) {
   };
 }
 
+export interface DocsPaneHandle { toggle: () => boolean }
+
 interface DocsPaneProps {
+  ref?: Ref<DocsPaneHandle>;
   config: PaneConfig;
   /** DOM id of the aside; the content region and separator derive theirs from it. */
   id: string;
@@ -143,8 +148,10 @@ const TOGGLE_BUTTON_CLASS =
  * The pane only owns its own width. The centre column is `flex-1`, so whatever
  * a pane gives up by narrowing or collapsing goes straight to the content.
  */
-export function DocsPane({ config, id, label, className, resizeOnRail = config.side === 'right', children }: DocsPaneProps) {
+export function DocsPane({ ref, config, id, label, className, resizeOnRail = config.side === 'right', children }: DocsPaneProps) {
   const pane = useDocsPane(config);
+  // A persistent header control can restore a collapsed pane without moving focus into it.
+  useImperativeHandle(ref, () => ({ toggle: pane.toggleCollapsed }));
   const isLeft = config.side === 'left';
   const edgeClass = isLeft ? 'border-r' : 'border-l';
   const contentId = `${id}-content`;

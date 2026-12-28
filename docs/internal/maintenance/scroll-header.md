@@ -3,12 +3,13 @@
 ## Behavior
 
 `scrollHeader` renders one persistent header containing the logo, site/page title, host actions and
-search. There is no separate Navigation row and no alternate expanded/compact header. The site
+a persistent page-contents icon. There is no separate Navigation row and no alternate expanded/compact header. The site
 name transitions to the page title when the H1 passes beneath the header. Scrolling back restores
 the site name. The same controls remain mounted and retain focus throughout.
 
 The header is 48px high by default. Below 1220px, its menu button opens the navigation drawer; below
-960px, a floating button opens page contents. The previously approved inset glass drawer styling
+960px, the header icon opens the contents drawer. At larger widths it toggles the outline pane,
+including restoring it after its own collapse button was used. The previously approved inset glass drawer styling
 and focus behavior are preserved. Colours and fonts come from the host, without a new theme.
 
 The preview uses the actual vh-adlc logo and its Docs, GitHub and theme actions. The logo matches
@@ -25,8 +26,8 @@ apply `.md-header__title--active`. Both the source and rendered behavior were in
 
 ## Repository component
 
-A configured `repository` appears by default beside desktop header search and inside the
-navigation drawer. `repository: false` disables it, including for a source-available project such
+A configured `repository` appears by default in the navigation sidebar and drawer. Search also
+lives in navigation, with a single Ctrl/Cmd+K owner. Neither is duplicated in the top bar. `repository: false` disables it, including for a source-available project such
 as Stackweaver. Omitting it also renders no badge. `DocsRepository` is exported for custom headers.
 
 The host supplies the repository URL and optional name, version, stars and forks. There is no
@@ -76,3 +77,46 @@ clients. No supervisor, viewer, provider profile or infrastructure was restarted
 
 Local working branch `feat/scroll-header`. Not released or deployed. Stackweaver adoption remains
 separate from this viewer change.
+
+## Header controls refinement
+
+The owner selected the pill appearance from the local VitePress site's default theme. The site
+extends that theme without a switch override. The installed VitePress 1.6.4 `VPSwitch.vue` and
+`VPSwitchAppearance.vue` establish the 40x22 track, 18px thumb and 18px travel. The React
+`DocsThemeSwitch` uses that geometry and the existing host tokens. Its controlled state, switch role,
+keyboard operation and reduced-motion behavior require no new theme provider.
+
+The preview keeps one compact GitHub link beside the pill, with a divider. Its Docs and GitHub
+links yield below 480px. The navigation drawer retains repository details and search, and the same
+card is available in the desktop sidebar. Repository opt-out still removes both cards.
+
+The header's page-contents control toggles the existing desktop pane through a bounded ref handle.
+It preserves the pane's width, storage and internal controls, and keeps focus in the header when
+used there. Phones use the existing contents drawer. The floating contents button was removed.
+
+Verification for this refinement:
+
+- The baseline duplicate-controls regression failed against `c376531`: repository details still
+  appeared in the header. Failure log and context are retained locally.
+- The package guard caught an application-specific example in the portable README. The example
+  was made generic without changing the guard. The final package check passed build, lint,
+  TypeScript and all 252 unit tests in 35 files.
+- The complete Chromium run passed 29 scenarios; the Firefox-compatible run passed 28, including
+  keyboard theme switching, no duplicate header search/metadata, one shortcut dialog and recovering
+  a collapsed outline through the header. The existing unsupported Firefox clipboard-permission
+  fixture remains excluded and unverified in that browser.
+- Visual review caught dark sidebar metadata inheriting black text after moving out of the header.
+  A baseline browser test reproduced `rgb(0, 0, 0)` where the host's foreground was required. The
+  card now explicitly inherits the existing foreground token. After rebuilding that correction, all five affected
+  control/metadata scenarios passed in each browser, including both drawer and desktop contrast.
+- Both palettes, the body font and the approved drawer surface were measured against the saved
+  reference and matched exactly. A 320px check found no horizontal overflow. Native phone,
+  desktop, light and dark captures were inspected.
+- The original CLI preview process exited with status 143 and its share reported
+  `upstream-ownership-changed`. A task-owned user service now supervises the same loopback app with
+  a three-hour runtime bound. A replacement owner-restricted share was created after checking the
+  failed original; other shares and processes were preserved.
+- The replacement share passed fresh-context browser verification of rendering, assets, switch,
+  drawer search, repository card, outline restoration and the single keyboard shortcut. It observed
+  no failed responses or console errors. Recording, tracing and screenshots were disabled during
+  share verification; visual captures used a separate local context.

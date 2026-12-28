@@ -4,8 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DocsEnvironmentProvider, useDocsEnvironment, type DocsLinkProps, type DocsLocation, type DocsTheme } from 'vhcopress/renderer';
-import { DocsIndex, DocsViewer, type DocsCollection } from 'vhcopress/viewer';
-import { GitHubIcon, MoonIcon, SunIcon } from './icons';
+import { DocsIndex, DocsViewer, DocsThemeSwitch, type DocsCollection } from 'vhcopress/viewer';
+import { GitHubIcon } from './icons';
 
 const docs: DocsCollection = {
   id: 'docs', docsBase: '/docs', indexFile: '/docs-index.json', searchIndexFile: '/docs-search-index.json',
@@ -45,8 +45,8 @@ function App() {
   const { location, navigate } = useBrowserLocation();
   const [theme, setTheme] = useState<DocsTheme>(() => new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
-  const themeSwitch = <button type="button" className="docs-header-icon" aria-label="Switch theme" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>{theme === 'dark' ? <SunIcon /> : <MoonIcon />}</button>;
-  const siteActions = <nav aria-label="Site"><Link to="/docs">Docs</Link><a href="https://github.com/michielvha/vh-adlc" className="docs-header-icon" aria-label="vh-adlc on GitHub"><GitHubIcon /></a>{themeSwitch}</nav>;
+  const themeSwitch = <DocsThemeSwitch theme={theme} onThemeChange={setTheme} />;
+  const siteActions = <nav aria-label="Site"><Link to="/docs" className="docs-header-site-link">Docs</Link>{themeSwitch}<span className="docs-header-social"><a href="https://github.com/michielvha/vh-adlc" className="docs-header-icon" aria-label="vh-adlc on GitHub"><GitHubIcon /></a></span></nav>;
   const brand = <img src={new URL('./vhco.png', import.meta.url).href} alt="" width={28} height={28} />;
   const header = (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">

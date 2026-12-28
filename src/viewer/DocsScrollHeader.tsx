@@ -2,8 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, List, Menu } from 'lucide-react';
 import { useDocsEnvironment } from '../renderer/DocsEnvironment.tsx';
-import { DocsSearch } from './DocsSearch.tsx';
-import { DocsRepository } from './DocsRepository.tsx';
 import type { DocsCollection } from './docsCollection.ts';
 
 interface DocsScrollHeaderProps {
@@ -16,7 +14,7 @@ interface DocsScrollHeaderProps {
 
 /** One persistent header. Only its title changes as the page heading passes beneath it. */
 export function DocsScrollHeader({ title, collection, onNavigation, onContents, homepage }: DocsScrollHeaderProps) {
-  const { scrollHeader, repository, Link, location } = useDocsEnvironment();
+  const { scrollHeader, Link, location } = useDocsEnvironment();
   const header = useRef<HTMLElement>(null);
   const [reading, setReading] = useState(false);
   const siteTitle = scrollHeader?.title ?? collection.title;
@@ -61,12 +59,10 @@ export function DocsScrollHeader({ title, collection, onNavigation, onContents, 
           <span data-header-title="page" aria-hidden={!reading} title={title}>{title}</span>
         </div>
         <div className="docs-header-actions">{scrollHeader?.actions}</div>
-        <DocsSearch docsBase={collection.docsBase} searchIndexFile={collection.searchIndexFile} compact />
-        {repository && <div className="docs-header-repository"><DocsRepository repository={repository} /></div>}
+        {!homepage && <button type="button" className="docs-header-icon" onClick={onContents} aria-label="On this page" title="On this page">
+          <List aria-hidden="true" />
+        </button>}
       </div>
     </header>
-    {!homepage && <button type="button" className="docs-header-toc docs-header-icon" onClick={onContents} aria-label="On this page" aria-haspopup="dialog">
-      <List aria-hidden="true" />
-    </button>}
   </>;
 }

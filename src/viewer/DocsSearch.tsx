@@ -20,8 +20,6 @@ interface DocsSearchProps {
   searchIndexFile?: string;
   shortcut?: boolean;
   prominent?: boolean;
-  /** Compact header trigger: an icon on phones and a search field on wider screens. */
-  compact?: boolean;
 }
 
 interface SectionHeading {
@@ -122,7 +120,7 @@ export function DocsSearch({ docsBase = '/docs', searchIndexFile = '/docs-search
   return <SearchSession key={`${docsBase}:${searchIndexFile}`} docsBase={docsBase} searchIndexFile={searchIndexFile} {...props} />;
 }
 
-function SearchSession({ docsBase = '/docs', searchIndexFile = '/docs-search-index.json', shortcut = true, prominent = false, compact = false }: DocsSearchProps) {
+function SearchSession({ docsBase = '/docs', searchIndexFile = '/docs-search-index.json', shortcut = true, prominent = false }: DocsSearchProps) {
   const { assetUrl, navigate } = useDocsEnvironment();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -130,7 +128,6 @@ function SearchSession({ docsBase = '/docs', searchIndexFile = '/docs-search-ind
   const searchIndexRef = useRef<MiniSearch | null>(null);
   const loadingRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
   const pendingQueryRef = useRef('');
@@ -281,16 +278,14 @@ function SearchSession({ docsBase = '/docs', searchIndexFile = '/docs-search-ind
     <>
       {/* Search trigger button */}
       <button
-        ref={triggerRef}
         type="button"
-        aria-label={compact ? 'Search docs' : undefined}
         onClick={() => { handleOpenChange(true); }}
-        className={compact ? 'docs-header-search' : `docs-nav-tint @container flex min-h-11 items-center w-full gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-colors ${prominent ? 'py-5' : 'py-2'}`}
+        className={`docs-nav-tint @container flex min-h-11 items-center w-full gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-colors ${prominent ? 'py-5' : 'py-2'}`}
       >
         <Search className="h-4 w-4 shrink-0" />
-        <span className={compact ? 'docs-header-search-label' : 'min-w-0 flex-1 truncate text-left'}>{compact ? 'Search' : 'Search docs…'}</span>
+        <span className="min-w-0 flex-1 truncate text-left">Search docs…</span>
         {/* The shortcut hint yields first when the sidebar is dragged narrow, so the label never truncates to make room for it. */}
-        <kbd className={compact ? 'docs-header-search-key' : 'hidden shrink-0 items-center gap-0.5 rounded-sm border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground sm:@[11rem]:inline-flex'}>
+        <kbd className="hidden shrink-0 items-center gap-0.5 rounded-sm border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground sm:@[11rem]:inline-flex">
           {shortcutLabel}
         </kbd>
       </button>
@@ -302,11 +297,6 @@ function SearchSession({ docsBase = '/docs', searchIndexFile = '/docs-search-ind
           onKeyDown={handleKeyDown}
           hideCloseButton
           aria-describedby={undefined}
-          onCloseAutoFocus={event => {
-            if (!compact) return;
-            event.preventDefault();
-            triggerRef.current?.focus({ preventScroll: true });
-          }}
         >
           <VisuallyHidden>
             <DialogTitle>Search documentation</DialogTitle>

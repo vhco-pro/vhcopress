@@ -18,7 +18,7 @@ for (const theme of ['light', 'dark']) {
       await expect(pageTitle).toHaveCSS('opacity', '0');
       await expect(siteTitle).toContainText('vh-adlc');
       const originalHeader = await header.elementHandle();
-      const themeButton = header.getByRole('button', { name: 'Switch theme' });
+      const themeButton = header.getByRole('switch', { name: 'Dark mode' });
       const originalButton = await themeButton.elementHandle();
       const pageTop = await page.locator('main').evaluate(e => e.getBoundingClientRect().top + scrollY);
       await themeButton.focus();
@@ -48,8 +48,7 @@ for (const theme of ['light', 'dark']) {
         await expect(drawer).toBeHidden();
         await expect(navigation).toBeFocused();
       }
-      await expect(header.getByRole('button', { name: 'On this page' })).toHaveCount(0);
-      if (width < 960) await expect(page.getByRole('button', { name: 'On this page', exact: true })).toHaveCSS('position', 'fixed');
+      await expect(header.getByRole('button', { name: 'On this page', exact: true })).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(siteTitle).toHaveCSS('opacity', '1');
       await expect(pageTitle).toHaveCSS('opacity', '0');
@@ -81,14 +80,14 @@ for (const width of [390, 1200, 1440]) {
   });
 }
 
-test('header search and its shortcut open one dialog on articles and the homepage', async ({ page }) => {
+test('navigation search and its shortcut open one dialog on articles and the homepage', async ({ page }) => {
   for (const path of ['/docs/guides/start', '/docs']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
     await page.keyboard.press('Control+k');
     await expect(page.getByRole('dialog')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    await page.locator('header').getByRole('button', { name: 'Search docs', exact: true }).click();
+    await page.getByRole('button', { name: /Search docs/ }).click();
     await page.getByRole('textbox', { name: 'Search docs' }).fill('kaleidoscope');
     await page.getByRole('dialog').getByRole('button', { name: /Configure the server/ }).click();
     await expect(page.getByRole('heading', { name: 'Configure the server', exact: true })).toBeVisible();
@@ -110,12 +109,13 @@ test('a host-owned fixed header retains its original layout', async ({ page }) =
 for (const width of [390, 1440]) {
   test(`repository metadata is shown when configured and can be disabled at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/docs/guides/start');
+    await page.goto('/docs/guides/start?theme=dark');
     const header = page.getByRole('banner', { name: 'Documentation', exact: true });
     if (width < 1220) await header.getByRole('button', { name: 'Navigation' }).click();
-    const scope = width < 1220 ? page.getByRole('dialog', { name: 'Documentation' }) : header;
+    const scope = width < 1220 ? page.getByRole('dialog', { name: 'Documentation' }) : page.locator('#docs-sidebar');
     const repository = scope.getByRole('link', { name: 'michielvha/vh-adlc on GitHub', exact: true });
     await expect(repository).toBeVisible();
+    await expect(repository).toHaveCSS('color', 'rgb(248, 250, 252)');
     await expect(repository).toContainText('v0.77.0');
     await expect(repository.getByLabel('2 stars')).toBeVisible();
     await expect(repository.getByLabel('0 forks')).toBeVisible();
