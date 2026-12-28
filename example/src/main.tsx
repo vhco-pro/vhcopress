@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DocsEnvironmentProvider, useDocsEnvironment, type DocsLinkProps, type DocsLocation, type DocsTheme } from 'vhcopress/renderer';
-import { DocsIndex, DocsViewer, type DocsCollection } from 'vhcopress/viewer';
+import { DocsIndex, DocsViewer, DocsThemeSwitch, type DocsCollection } from 'vhcopress/viewer';
 
 const docs: DocsCollection = {
   id: 'docs', docsBase: '/docs', indexFile: '/docs-index.json', searchIndexFile: '/docs-search-index.json',
@@ -44,15 +44,22 @@ function App() {
   const { location, navigate } = useBrowserLocation();
   const [theme, setTheme] = useState<DocsTheme>(() => new URLSearchParams(window.location.search).get('theme') === 'dark' ? 'dark' : 'light');
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark'); }, [theme]);
+  const themeSwitch = <DocsThemeSwitch theme={theme} onThemeChange={setTheme} />;
+  const brand = <img src={new URL('./vhco.png', import.meta.url).href} alt="" width={28} height={28} />;
   const header = (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-6 text-foreground">
       <Link to="/docs">Example documentation</Link>
-      <button type="button" onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }}>Switch theme</button>
+      {themeSwitch}
     </header>
   );
   const home = /^\/(?:docs\/?)?$/.test(location.pathname);
+  const headerMode = new URLSearchParams(window.location.search).get('header');
   return (
-    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header, footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
+    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'external' ? undefined : header,
+      scrollHeader: headerMode === 'sticky' || headerMode === 'external' ? undefined : { title: 'vh-adlc', home: '/', brand, actions: themeSwitch },
+      repository: new URLSearchParams(window.location.search).get('repository') === 'off' || headerMode === 'external' ? false : { url: 'https://github.com/michielvha/vh-adlc', version: 'v0.77.0', stars: 2, forks: 0 },
+      footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
+      {headerMode === 'external' && <div className="fixed inset-x-0 top-0 z-40">{header}</div>}
       {home ? <DocsIndex collection={docs} /> : <DocsViewer collection={docs} />}
     </DocsEnvironmentProvider>
   );

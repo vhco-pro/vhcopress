@@ -73,6 +73,52 @@ keeps it there while the page scrolls. The columns start below it at its real he
 header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
 `header`, and the viewer starts its columns `--docs-header-height` below the top.
 
+For a single frosted header with its own navigation and page-contents controls, set `scrollHeader`.
+This replaces the `header` slot and the separate mobile navigation row. The same header stays in
+place while scrolling: its site name animates to the page title when the page heading passes beneath
+it. Returning to the top restores the site name. The controls remain mounted and keep keyboard
+focus. On desktop, collapsing either pane gives its space to the article and moves its reopen
+button into the header. Each button disappears when its pane is restored, and focus moves to
+the pane's close button.
+
+```tsx
+<DocsEnvironmentProvider value={{
+  scrollHeader: {
+    title: 'My project',
+    home: '/',
+    brand: <img src="/logo.svg" alt="" width={28} height={28} />,
+    actions: <DocsThemeSwitch theme={theme} onThemeChange={setTheme} />,
+  },
+  repository: { url: 'https://github.com/owner/project' },
+}}>
+  <DocsViewer collection={docs} />
+</DocsEnvironmentProvider>
+```
+
+`scrollHeader.title` defaults to the collection title, and `home` to the collection root. The
+header is `3rem` tall; override `--docs-scroll-header-height` to change it. Panes and heading links
+account for that height. Navigation uses the inset glass drawer below 1220px; page contents uses a
+drawer below 960px. Search lives in navigation, with a single Ctrl/Cmd+K shortcut even when a drawer
+is open. The host supplies its existing logo, colours and fonts. `DocsThemeSwitch`, exported from
+`vhcopress/viewer`, is a controlled pill switch with a sliding sun/moon thumb;
+its `theme` and `onThemeChange` connect to the host's existing theme state.
+
+A configured `repository` appears as the full badge in the integrated header from 960px upwards,
+and in the navigation drawer on smaller screens. There is no separate standalone GitHub button
+or duplicate desktop-sidebar badge. Hosts using a custom header keep the badge in navigation. Set
+`repository: false` to omit it. The object accepts
+`url`, optional `name`, `version`, `stars` and `forks`. The host supplies metadata; the component does
+not make GitHub API calls or invent missing counts. `DocsRepository` from `vhcopress/viewer` can
+also be placed directly in a custom header, with `card` for the drawer presentation.
+
+Omitting `scrollHeader` retains the sticky header and existing drawer presentation. The standalone
+Markdown renderer and its code blocks do not use this option. The example enables it by default;
+`?header=sticky` shows the original layout, `?header=external` the fixed-host integration, and
+`?repository=off` hides the repository badge.
+
+Previous/next page cards share a row whenever their title widths fit the reading column. Longer
+titles wrap the cards onto separate rows, including on narrow screens.
+
 The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
 the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.
 A page outside `DocsViewer`, such as a blog article, can place the same outline itself:

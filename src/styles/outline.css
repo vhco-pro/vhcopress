@@ -13,7 +13,7 @@
   gap: 0.5rem;
   margin-inline: -1.125rem;
   padding: 0.75rem 1.125rem 0.5rem;
-  background: var(--background);
+  background: var(--background, var(--color-background));
 }
 
 .docs-outline-track {
@@ -45,11 +45,11 @@
 
 .docs-outline-list::before {
   inset-block: 0;
-  background: var(--border);
+  background: var(--border, var(--color-border));
 }
 
 .docs-outline-resize:is(:hover, :focus-visible, [data-resizing]) + .docs-outline-list::before {
-  background: color-mix(in srgb, var(--border) 45%, var(--foreground));
+  background: color-mix(in srgb, var(--border, var(--color-border)) 45%, var(--foreground, var(--color-foreground)));
 }
 
 .docs-outline-list[data-active]::after {
@@ -57,7 +57,7 @@
   inset-inline-start: calc((var(--docs-outline-rail-width) - var(--docs-outline-marker-width)) / 2);
   width: var(--docs-outline-marker-width);
   block-size: var(--docs-outline-row-height);
-  background: var(--docs-outline-active, color-mix(in srgb, var(--foreground) 85%, var(--primary)));
+  background: var(--docs-outline-active, color-mix(in srgb, var(--foreground, var(--color-foreground)) 85%, var(--primary, var(--color-primary))));
   transform: translateY(calc(var(--docs-outline-active-row) * var(--docs-outline-row-height)));
 }
 
@@ -72,7 +72,7 @@
   width: 100%;
   block-size: var(--docs-outline-row-height);
   padding-inline-end: 0.375rem;
-  color: var(--muted-foreground);
+  color: var(--muted-foreground, var(--color-muted-foreground));
   font-size: 0.9375rem;
   line-height: 1.4;
   text-align: start;
@@ -83,7 +83,7 @@
 }
 
 .docs-outline-link:is(:hover, [aria-current]) {
-  color: var(--foreground);
+  color: var(--foreground, var(--color-foreground));
 }
 
 .docs-outline-link[aria-current] {
@@ -91,7 +91,7 @@
 }
 
 .docs-outline-link:focus-visible {
-  outline: 2px solid var(--ring);
+  outline: 2px solid var(--ring, var(--color-ring));
   outline-offset: -2px;
 }
 

@@ -17,6 +17,8 @@ interface DocsSidebarProps {
   onNavigate?: () => void;
   /** Desktop pane collapse button, retained when homepage search lives in main. */
   headerAction?: ReactNode;
+  /** One persistent search owns the shortcut; temporary drawers leave it to that search. */
+  searchShortcut?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -64,7 +66,7 @@ function NavIcon({ icon, policy }: { icon?: string; policy?: BrandLogoPolicy }) 
   return brand ? <BrandIcon brand={brand} className="h-4 w-4 text-base" /> : <FileText className="h-4 w-4 shrink-0" />;
 }
 
-export function DocsSidebar({ className, onNavigate, collection, showSearch = true, headerAction }: DocsSidebarProps) {
+export function DocsSidebar({ className, onNavigate, collection, showSearch = true, headerAction, searchShortcut = true }: DocsSidebarProps) {
   const { docsBase } = collection;
   const { location, navigate, Link, brands } = useDocsEnvironment();
   const { data: index, isPending: loading } = useDocsIndex(collection);
@@ -342,12 +344,13 @@ export function DocsSidebar({ className, onNavigate, collection, showSearch = tr
   return (
     <nav className={cn('px-4 pb-4', !showSearch && !headerAction && 'pt-4', className)}>
       {/* Keep the pane action reachable even when search lives on the homepage. */}
-      {(showSearch || headerAction) && <div className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-background px-4 pb-3 pt-4">
+      {(showSearch || headerAction) && <div className="docs-sidebar-tools sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-background px-4 pb-3 pt-4">
         {headerAction}
         {showSearch && <div className="min-w-0 flex-1">
           <DocsSearch
             docsBase={docsBase}
             searchIndexFile={collection.searchIndexFile}
+            shortcut={searchShortcut}
           />
         </div>}
       </div>}

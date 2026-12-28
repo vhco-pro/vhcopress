@@ -21,9 +21,11 @@ interface TableOfContentsProps {
   resizeHandle?: ReactNode;
   /** Leave out the "On this page" row, for a container that titles the outline itself (the phone drawer). */
   hideHeader?: boolean;
+  /** Close a containing drawer after choosing a heading. */
+  onNavigate?: () => void;
 }
 
-export function TableOfContents({ content, className, headerAction, resizeHandle, hideHeader = false }: TableOfContentsProps) {
+export function TableOfContents({ content, className, headerAction, resizeHandle, hideHeader = false, onNavigate }: TableOfContentsProps) {
   const { location, outline } = useDocsEnvironment();
   const classic = outline?.style === 'classic';
   const [headings, setHeadings] = useState<Heading[]>([]);
@@ -138,6 +140,7 @@ export function TableOfContents({ content, className, headerAction, resizeHandle
       // Where the heading lands below the fixed navigation is the heading's own
       // scroll-margin-top, shared with deep links and in-page links.
       element.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      onNavigate?.();
 
       // Re-enable IntersectionObserver after scroll completes
       setTimeout(() => {

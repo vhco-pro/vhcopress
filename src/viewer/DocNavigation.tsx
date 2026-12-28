@@ -114,12 +114,12 @@ export function DocNavigation({ index, docsBase = '/docs' }: DocNavigationProps)
 
   return (
     <div className="docs-page-nav mt-12 pt-8 border-t border-border/40">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="docs-page-nav-links">
         {/* Previous */}
         {prevDoc ? (
           <Link
             to={getDocRoutePath(prevDoc.docPath, docsBase)}
-            className="group flex flex-col justify-between p-4 rounded-lg border border-border/40 bg-background/50 hover:bg-muted/50 hover:border-border transition-colors h-full"
+            className="docs-page-nav-link group flex flex-col justify-between p-4 rounded-lg border border-border/40 bg-background/50 hover:bg-muted/50 hover:border-border transition-colors"
           >
             <div className="text-base font-medium text-foreground group-hover:text-primary transition-colors">
               {getDocLabel(prevDoc)}
@@ -130,14 +130,14 @@ export function DocNavigation({ index, docsBase = '/docs' }: DocNavigationProps)
             </div>
           </Link>
         ) : (
-          <div /> // Empty div to maintain grid layout
+          null
         )}
 
         {/* Next */}
         {nextDoc ? (
           <Link
             to={getDocRoutePath(nextDoc.docPath, docsBase)}
-            className="group flex flex-col justify-between p-4 rounded-lg border border-border/40 bg-background/50 hover:bg-muted/50 hover:border-border transition-colors h-full text-right"
+            className="docs-page-nav-link group flex flex-col justify-between p-4 rounded-lg border border-border/40 bg-background/50 hover:bg-muted/50 hover:border-border transition-colors text-right"
           >
             <div className="text-base font-medium text-foreground group-hover:text-primary transition-colors">
               {getDocLabel(nextDoc)}

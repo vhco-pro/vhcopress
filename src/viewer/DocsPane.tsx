@@ -4,9 +4,12 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
+  type RefObject,
   useCallback,
   useRef,
   useState,
+  useImperativeHandle,
 } from 'react';
 import { flushSync } from 'react-dom';
 import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react';
@@ -110,7 +113,10 @@ function useDocsPane(config: PaneConfig) {
   };
 }
 
+export interface DocsPaneHandle { toggle: () => boolean }
+
 interface DocsPaneProps {
+  ref?: Ref<DocsPaneHandle>;
   config: PaneConfig;
   /** DOM id of the aside; the content region and separator derive theirs from it. */
   id: string;
@@ -118,6 +124,8 @@ interface DocsPaneProps {
   label: string;
   /** Breakpoint visibility, e.g. `hidden lg:flex`. Below it the mobile Sheet takes over. */
   className?: string;
+  /** The header button that replaces the rail when this pane collapses. */
+  reopenButton?: RefObject<HTMLButtonElement | null>;
   /** Place the resize control in the pane body instead of along its outer edge. */
   resizeOnRail?: boolean;
   /**
@@ -136,14 +144,14 @@ const TOGGLE_BUTTON_CLASS =
 
 /**
  * A desktop docs pane (sidebar or table of contents) that can be resized by
- * dragging or with the keyboard, and collapsed to a slim rail. The pane keeps
- * its content mounted while collapsed so tree expansion and scroll-spy state
- * survive a collapse/expand round trip.
+ * dragging or with the keyboard. It can reopen from its own slim rail or an
+ * external header button. The pane keeps its content mounted while collapsed
+ * so tree expansion and scroll-spy state survive a collapse/expand round trip.
  *
  * The pane only owns its own width. The centre column is `flex-1`, so whatever
  * a pane gives up by narrowing or collapsing goes straight to the content.
  */
-export function DocsPane({ config, id, label, className, resizeOnRail = config.side === 'right', children }: DocsPaneProps) {
+export function DocsPane({ ref, config, id, label, className, reopenButton, resizeOnRail = config.side === 'right', children }: DocsPaneProps) {
   const pane = useDocsPane(config);
   const isLeft = config.side === 'left';
   const edgeClass = isLeft ? 'border-r' : 'border-l';
@@ -159,8 +167,12 @@ export function DocsPane({ config, id, label, className, resizeOnRail = config.s
   const expandButtonRef = useRef<HTMLButtonElement>(null);
   const toggle = () => {
     const collapsed = pane.toggleCollapsed();
-    (collapsed ? expandButtonRef : collapseButtonRef).current?.focus();
+    const focusTarget = collapsed ? reopenButton ?? expandButtonRef : collapseButtonRef;
+    focusTarget.current?.focus({ preventScroll: true });
+    return collapsed;
   };
+  // The header control yields to the pane's close button when the pane is restored.
+  useImperativeHandle(ref, () => ({ toggle }));
 
   const collapseButton = (
     <Button
@@ -224,7 +236,7 @@ export function DocsPane({ config, id, label, className, resizeOnRail = config.s
     >
       {/* The rail. Its top padding matches the header rows, so the expand button
           lands where the collapse button was and toggling needs no pointer travel. */}
-      {pane.collapsed && (
+      {pane.collapsed && !reopenButton && (
         <div className="flex shrink-0 justify-center pt-4">
           <Button
             ref={expandButtonRef}

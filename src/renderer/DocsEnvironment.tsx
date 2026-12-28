@@ -29,6 +29,25 @@ export interface DocsCodeExplorerProps { path: string; defaultFile?: string; doc
 export interface DocsCodeSnippetProps { url: string; docsBase?: string }
 /** Directives that read built files. The viewer supplies them; without one the directive shows its source as a reference. */
 export interface DocsDirectives { codeExplorer?: ComponentType<DocsCodeExplorerProps>; codeSnippet?: ComponentType<DocsCodeSnippetProps> }
+/** One integrated sticky header with a site/page title transition on scroll. */
+export interface DocsScrollHeaderOptions {
+  /** Site name shown before the page heading scrolls beneath the header. */
+  title?: string;
+  /** Home link target, defaulting to the collection root. */
+  home?: string;
+  /** A short brand mark or home link. Defaults to a link to the collection. */
+  brand?: ReactNode;
+  /** Host controls, such as a theme switch or repository link. */
+  actions?: ReactNode;
+}
+/** Repository metadata supplied by the host; omitted fields stay hidden. */
+export interface DocsRepositoryInfo {
+  url: string;
+  name?: string;
+  version?: string;
+  stars?: number;
+  forks?: number;
+}
 
 /** Everything the package needs from the application around it. */
 export interface DocsEnvironment {
@@ -48,6 +67,10 @@ export interface DocsEnvironment {
   fileIcons?: string;
   /** Shown above and below the documentation layout. */
   header?: ReactNode;
+  /** Opt in to the integrated header instead of `header` and the separate mobile navigation row. */
+  scrollHeader?: DocsScrollHeaderOptions;
+  /** Full badge in wide integrated headers, drawer on small screens; false opts out. */
+  repository?: DocsRepositoryInfo | false;
   footer?: ReactNode;
   /** Built files by URL, for prerendering. */
   files?: Record<string, string>;

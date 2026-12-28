@@ -43,7 +43,7 @@ test('a retired address leads to its page, the theme switches, and a filtered pa
   const background = () => page.locator('.docs-code-block').first().evaluate(element => getComputedStyle(element.querySelector('.shiki')!).color);
   await expect(page.locator('.docs-code-block .shiki').first()).toBeVisible();
   const light = await background();
-  await page.getByRole('button', { name: 'Switch theme' }).click();
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
   await expect.poll(background).not.toBe(light);
   expect(await (await request.get('/docs-index.json')).text()).not.toContain('draft');
 });
@@ -105,7 +105,7 @@ for (const theme of ['light', 'dark']) {
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`the header is counted once at ${viewport.width}px wide and an anchor lands just below it`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto('/docs/guides/configure');
+    await page.goto('/docs/guides/configure?header=sticky');
     const heading = page.getByRole('heading', { level: 1, name: 'Configure the server' });
     await expect(heading).toBeVisible();
     const headerBottom = await page.locator('header').evaluate(element => element.getBoundingClientRect().bottom);
