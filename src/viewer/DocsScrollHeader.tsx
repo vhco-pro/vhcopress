@@ -17,8 +17,7 @@ export function DocsScrollHeader({ title, collection, navigationControl, content
   const { scrollHeader, repository, Link, location } = useDocsEnvironment();
   const header = useRef<HTMLElement>(null);
   const [reading, setReading] = useState(false);
-  const siteTitle = scrollHeader?.title ?? collection.title;
-  const home = scrollHeader?.home ?? collection.docsBase;
+  const { title: siteTitle = collection.title, home = collection.docsBase, brand, actions } = scrollHeader || {};
 
   useEffect(() => {
     const bar = header.current;
@@ -49,14 +48,14 @@ export function DocsScrollHeader({ title, collection, navigationControl, content
     <header ref={header} className="docs-layout-header docs-scroll-header" aria-label="Documentation">
       <div className="docs-header-inner">
         {navigationControl}
-        <Link to={home} className={scrollHeader?.brand ? 'docs-header-brand' : 'docs-header-icon docs-header-default-brand'} aria-label={`${siteTitle} home`}>
-          {scrollHeader?.brand ?? <BookOpen aria-hidden="true" />}
+        <Link to={home} className={brand ? 'docs-header-brand' : 'docs-header-icon docs-header-default-brand'} aria-label={`${siteTitle} home`}>
+          {brand ?? <BookOpen aria-hidden="true" />}
         </Link>
         <div className="docs-scroll-title" data-reading={reading}>
           <Link to={home} data-header-title="site" aria-hidden={reading} tabIndex={reading ? -1 : undefined} title={siteTitle}>{siteTitle}</Link>
           <span data-header-title="page" aria-hidden={!reading} title={title}>{title}</span>
         </div>
-        <div className="docs-header-actions">{scrollHeader?.actions}</div>
+        <div className="docs-header-actions">{actions}</div>
         {repository && <div className="docs-header-repository"><DocsRepository repository={repository} /></div>}
         {contentsControl}
       </div>

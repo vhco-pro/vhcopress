@@ -1,6 +1,29 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 import { expect, test } from '@playwright/test';
 
+test('the default header puts navigation left and page contents right', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/guides/start?header=default');
+  const header = page.getByRole('banner', { name: 'Documentation', exact: true });
+  await expect(page.getByRole('heading', { name: 'Get started', exact: true })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'Example documentation', exact: true })).toBeVisible();
+  await expect(header).toHaveCSS('height', '48px');
+
+  const navigation = header.getByRole('button', { name: 'Navigation' });
+  const contents = header.getByRole('button', { name: 'On this page', exact: true });
+  expect((await navigation.boundingBox())!.x).toBeLessThan(32);
+  expect((await contents.boundingBox())!.x).toBeGreaterThan(320);
+
+  await navigation.click();
+  const navigationDrawer = page.getByRole('dialog', { name: 'Documentation' });
+  await expect(navigationDrawer).toHaveAttribute('data-side', 'left');
+  await page.keyboard.press('Escape');
+  await expect(navigationDrawer).toBeHidden();
+
+  await contents.click();
+  await expect(page.getByRole('dialog', { name: 'On this page' })).toHaveAttribute('data-side', 'right');
+});
+
 for (const theme of ['light', 'dark']) {
   for (const width of [390, 980, 1440]) {
     test(`one persistent header changes only its title in ${theme} at ${width}px`, async ({ page }) => {

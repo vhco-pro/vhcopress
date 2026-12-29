@@ -64,22 +64,15 @@ Import the stylesheet after Tailwind CSS 4, in the file that defines your colour
 
 The tokens are `background`, `foreground`, `muted`, `muted-foreground`, `primary`, `accent`,
 `accent-foreground`, `border`, `input` and `ring`. Put the `dark` class on the root element when
-`theme` is `dark`. Set `--docs-header-height` to the height of your header. The viewer keeps its
-panes, its phone navigation bar and every heading reached through a link that far from the top of
-the window.
+`theme` is `dark`.
 
-Pass your header as the environment's `header` and the viewer places it at the top of the page and
-keeps it there while the page scrolls. The columns start below it at its real height. Leave the
-header's own `position` unset. If you render a fixed header outside the viewer instead, pass no
-`header`, and the viewer starts its columns `--docs-header-height` below the top.
+The viewer uses a single frosted header by default. Navigation sits on the left and page contents
+on the right. The site name animates to the page title when the page heading passes beneath the
+header and returns when you scroll back up. Controls remain mounted and keep keyboard focus. On
+desktop, collapsing either pane gives its space to the article and moves the reopen control into
+the header. Restoring a pane moves focus to the pane's close button.
 
-For a single frosted header with its own navigation and page-contents controls, set `scrollHeader`.
-This replaces the `header` slot and the separate mobile navigation row. The same header stays in
-place while scrolling: its site name animates to the page title when the page heading passes beneath
-it. Returning to the top restores the site name. The controls remain mounted and keep keyboard
-focus. On desktop, collapsing either pane gives its space to the article and moves its reopen
-button into the header. Each button disappears when its pane is restored, and focus moves to
-the pane's close button.
+Use `scrollHeader` to customize the built-in header:
 
 ```tsx
 <DocsEnvironmentProvider value={{
@@ -114,10 +107,15 @@ or duplicate desktop-sidebar badge. Hosts using a custom header keep the badge i
 not make GitHub API calls or invent missing counts. `DocsRepository` from `vhcopress/viewer` can
 also be placed directly in a custom header, with `card` for the drawer presentation.
 
-Omitting `scrollHeader` retains the sticky header and existing drawer presentation. The standalone
-Markdown renderer and its code blocks do not use this option. The example enables it by default;
-`?header=sticky` shows the original layout, `?header=external` the fixed-host integration, and
-`?repository=off` hides the repository badge.
+Pass `header` to supply a custom header. The viewer keeps it in the page flow and makes it sticky.
+Set `--docs-header-height` to its height so the sticky panes, mobile navigation row and linked
+headings clear it. If the host renders a fixed header outside the viewer, set `scrollHeader: false`
+and leave `header` unset. The columns then start below the configured header height.
+
+The standalone Markdown renderer and its code blocks do not use the viewer header. In the example,
+`?header=default` shows the built-in header without customization, `?header=sticky` shows a custom
+sticky header, and `?header=external` shows the fixed-host integration. Use `?repository=off` to
+hide the repository badge.
 
 Previous/next page cards share a row whenever their title widths fit the reading column. Longer
 titles wrap the cards onto separate rows, including on narrow screens.

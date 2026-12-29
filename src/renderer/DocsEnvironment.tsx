@@ -29,7 +29,7 @@ export interface DocsCodeExplorerProps { path: string; defaultFile?: string; doc
 export interface DocsCodeSnippetProps { url: string; docsBase?: string }
 /** Directives that read built files. The viewer supplies them; without one the directive shows its source as a reference. */
 export interface DocsDirectives { codeExplorer?: ComponentType<DocsCodeExplorerProps>; codeSnippet?: ComponentType<DocsCodeSnippetProps> }
-/** One integrated sticky header with a site/page title transition on scroll. */
+/** Customize the integrated sticky header and its title transition on scroll. */
 export interface DocsScrollHeaderOptions {
   /** Site name shown before the page heading scrolls beneath the header. */
   title?: string;
@@ -73,10 +73,10 @@ export interface DocsEnvironment {
   directives: DocsDirectives;
   /** Where the host serves file type icons; generic icons show without it. */
   fileIcons?: string;
-  /** Shown above and below the documentation layout. */
+  /** Host-supplied sticky header shown above the documentation layout. */
   header?: ReactNode;
-  /** Opt in to the integrated header instead of `header` and the separate mobile navigation row. */
-  scrollHeader?: DocsScrollHeaderOptions;
+  /** Customize the default integrated header, or set false to disable it. */
+  scrollHeader?: DocsScrollHeaderOptions | false;
   /** Use the site's header for pane controls and omit the separate mobile navigation row. */
   headerPaneSlots?: DocsHeaderPaneSlots;
   /** Full badge in wide integrated headers, drawer on small screens; false opts out. */
