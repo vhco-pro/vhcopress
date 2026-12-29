@@ -41,4 +41,9 @@ The server reads its settings at startup and logs each request to the console.
 ::: code-explorer ./sample default="server.yaml"
 :::
 
-Next, [configure the server](./configure.md#choose-a-port).
+## Where to go next
+
+::: cards
+- [Configure the server](./configure.md#choose-a-port): Choose a port and a store.
+- [Set up an agent](./agent-setup.md): Let an assistant read these pages.
+:::
