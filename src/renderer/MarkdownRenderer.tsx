@@ -88,7 +88,7 @@ export interface MarkdownRendererProps {
 // The docs-only code explorer and remote snippet elements are dropped.
 const untrustedHtmlSchema: SanitizeSchema = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), 'codegroup'],
+  tagNames: [...(defaultSchema.tagNames ?? []), 'codegroup', 'docscards'],
   attributes: { ...defaultSchema.attributes, codegroup: ['data*'] },
 };
 type RehypePlugins = NonNullable<MarkdownOptions['rehypePlugins']>;
@@ -289,6 +289,7 @@ export function MarkdownRenderer({
           </CodeGroup>
         );
       },
+      docscards: ({ children }: MarkdownBlockProps) => <div className="docs-cards">{children}</div>,
       codeexplorer: (props: MarkdownBlockProps) => {
         const rawPath = (props['data-path'] as string) ?? '';
         const defaultFile = (props['data-default'] as string) ?? '';

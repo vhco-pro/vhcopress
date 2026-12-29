@@ -190,3 +190,23 @@ test('article metadata and Markdown actions use the current document', async ({ 
   await page.getByRole('link', { name: 'Configure the server', exact: true }).click();
   await expect(actions.locator('time')).toHaveAttribute('datetime', '2026-12-12');
 });
+
+test('cards stay as wide as the text on every screen and open their page from anywhere on the card', async ({ page }) => {
+  for (const width of [2000, 1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/docs/guides/start');
+    const cards = page.locator('.docs-cards');
+    await expect(cards.getByRole('listitem')).toHaveCount(2);
+    const text = await page.locator('.docs-article > p').first().boundingBox();
+    const block = await cards.boundingBox();
+    expect(Math.abs(block!.x - text!.x)).toBeLessThan(1);
+    expect(Math.abs(block!.width - text!.width)).toBeLessThan(1);
+    const [first, second] = await Promise.all([0, 1].map(index => cards.getByRole('listitem').nth(index).boundingBox()));
+    expect(second!.y > first!.y).toBe(width === 390);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  const card = page.locator('.docs-cards').getByRole('listitem').first();
+  const box = await card.boundingBox();
+  await card.click({ position: { x: box!.width / 2, y: box!.height - 8 } });
+  await expect(page).toHaveURL(/\/docs\/guides\/configure#choose-a-port$/);
+});

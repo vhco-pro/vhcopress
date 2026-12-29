@@ -78,8 +78,63 @@ function isCodeNode(node: unknown): node is UnknownRecord {
   return getNodeType(node) === 'code' && isRecord(node);
 }
 
+function isCardsStart(node: unknown): boolean {
+  const text = paragraphText(node);
+  return typeof text === 'string' && /^:::\s*cards\s*$/i.test(text.trim());
+}
+
 /**
- * Turns the code group, code explorer and code snippet containers into nodes. A code group:
+ * Takes a closing ::: off the end of a card. Written directly below the last item, without a blank
+ * line, Markdown reads it as one more line of that item.
+ */
+function withoutClosingLine(children: unknown[]): { children: unknown[]; closed: boolean } {
+  const last = children.at(-1);
+  if (!isRecord(last) || last.type !== 'text' || typeof last.value !== 'string') return { children, closed: false };
+  const value = last.value.replace(/\n:::\s*$/, '');
+  return value === last.value ? { children, closed: false } : { children: [...children.slice(0, -1), { ...last, value }], closed: true };
+}
+
+/** The card a list item describes: a link that names it, then a text. Null for any other item. */
+function cardItem(item: unknown): { node: UnknownRecord; closed: boolean } | null {
+  const blocks = getChildren(item);
+  const [first, ...more] = blocks ?? [];
+  if (getNodeType(first) !== 'paragraph' || more.some(block => getNodeType(block) !== 'paragraph')) return null;
+  const lastBlock = more.length ? more[more.length - 1] : first;
+  const { children: lastChildren, closed } = withoutClosingLine(getChildren(lastBlock) ?? []);
+  const [title, ...rest] = more.length ? getChildren(first) ?? [] : lastChildren;
+  if (getNodeType(title) !== 'link') return null;
+  const [lead, ...tail] = rest;
+  const text = isRecord(lead) && lead.type === 'text' && typeof lead.value === 'string'
+    ? [{ ...lead, value: lead.value.replace(/^\s*:?\s*/, '') }, ...tail]
+    : rest;
+  const texts = [text, ...more.map(block => (block === lastBlock ? lastChildren : getChildren(block) ?? []))]
+    .filter(children => children.some(child => !isRecord(child) || child.type !== 'text' || child.value !== ''));
+  return {
+    node: { type: 'listItem', spread: true, children: [title, ...texts].map((children, index) => ({ type: 'paragraph', children: index === 0 ? [children] : children })) },
+    closed,
+  };
+}
+
+/** The cards that start at children[start], and the index of their last node. Null leaves the text as it is written. */
+function cards(children: unknown[], start: number): { node: UnknownRecord; end: number } | null {
+  const list = children[start + 1];
+  if (getNodeType(list) !== 'list' || (isRecord(list) && list.ordered === true)) return null;
+  const items = (getChildren(list) ?? []).map(cardItem);
+  if (items.length === 0 || items.includes(null)) return null;
+  const closedInside = items.at(-1)?.closed === true;
+  if (!closedInside && !isCodeGroupContainerEnd(children[start + 2])) return null;
+  return {
+    node: {
+      type: 'docsCards',
+      data: { hName: 'docscards' },
+      children: [{ type: 'list', ordered: false, spread: true, children: items.map(item => item?.node) }],
+    },
+    end: start + (closedInside ? 1 : 2),
+  };
+}
+
+/**
+ * Turns the code group, code explorer, code snippet and cards containers into nodes. A code group:
  *
  * ::: code-group
  * ```bash [Bash]
@@ -88,6 +143,13 @@ function isCodeNode(node: unknown): node is UnknownRecord {
  * ```yaml [Kubernetes]
  * ...
  * ```
+ * :::
+ *
+ * Cards, each a link with a text:
+ *
+ * ::: cards
+ * - [Get started](./start.md): Install it and open the first page.
+ * - [Configure](./configure.md): Choose a port and a store.
  * :::
  */
 export function remarkDirectives() {
@@ -99,6 +161,14 @@ export function remarkDirectives() {
 
       for (let i = 0; i < children.length; i++) {
         const child = children[i];
+
+        // ::: cards - a list of links shown as cards
+        const cardsMatch = isCardsStart(child) ? cards(children, i) : null;
+        if (cardsMatch) {
+          nextChildren.push(cardsMatch.node);
+          i = cardsMatch.end;
+          continue;
+        }
 
         // ::: code-snippet <github-url> ... ::: - single-file GitHub embed
         const snippetMatch = isCodeSnippetStart(child);

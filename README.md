@@ -5,7 +5,7 @@ command. It works with any router, and your application supplies the theme, head
 
 | Entry | What it gives you |
 | --- | --- |
-| `vhcopress/renderer` | `MarkdownRenderer` with callouts, code groups, highlighting and Mermaid diagrams |
+| `vhcopress/renderer` | `MarkdownRenderer` with callouts, cards, code groups, highlighting and Mermaid diagrams |
 | `vhcopress/viewer` | `DocsIndex` and `DocsViewer`: layout, sidebar, search, pages, code explorers and snippets |
 | `vhcopress/build` | Turns a folder of Markdown into the files the viewer reads |
 | `vhcopress/seo` | Canonical routes, `<head>` metadata + JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, and SEO lint |
@@ -50,6 +50,18 @@ the page in full.
 
 The renderer sanitizes raw HTML. Set `trustedHtml` only for content you reviewed and ship yourself.
 Content from users or other repositories must leave it unset.
+
+### Cards
+
+A `cards` block shows a list of links as cards, each with a text. The whole card opens its link, and
+the cards stay as wide as the text around them:
+
+```markdown
+::: cards
+- [Docker Compose](./compose.md): Run it on one machine.
+- [Kubernetes](./kubernetes.md): Install it with Helm.
+:::
+```
 
 ## Styles
 

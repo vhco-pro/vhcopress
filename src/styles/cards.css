@@ -1,0 +1,83 @@
+/* Copyright 2026 VH & Co BV. Licensed under the Apache License, Version 2.0. */
+/*
+ * The cards of a ::: cards block. They stay in the text column: they are reading matter, so they
+ * never break out to the width of a table or a diagram, however wide the screen is.
+ */
+.markdown-content .docs-cards {
+  margin: 0 0 1.5rem;
+}
+.markdown-content .docs-cards > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.markdown-content .docs-cards > ul > li {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--primary) 4%, var(--background));
+  transition: border-color 150ms;
+}
+.markdown-content .docs-cards > ul > li::before {
+  content: none;
+}
+.markdown-content .docs-cards p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .92em;
+  line-height: 1.55;
+}
+.markdown-content .docs-cards p:first-child {
+  padding-inline-end: 1.5rem;
+  color: var(--foreground);
+  font-size: 1em;
+  font-weight: 600;
+}
+.markdown-content .docs-cards p + p {
+  margin-top: .35rem;
+}
+.markdown-content .docs-cards p:first-child > a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole card opens its link; a link in the text below stays a link of its own. */
+.docs-cards p:first-child > a::before {
+  position: absolute;
+  inset: 0;
+  border-radius: .8rem;
+  content: "";
+}
+.docs-cards p:first-child > a::after {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1.15rem;
+  color: var(--primary);
+  content: "\2192" / "";
+  font-weight: 400;
+}
+.docs-cards p + p a {
+  position: relative;
+}
+.docs-cards p:first-child > a:focus-visible {
+  outline: none;
+}
+.docs-cards p:first-child > a:focus-visible::before {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .markdown-content .docs-cards > ul > li:hover {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .markdown-content .docs-cards > ul > li {
+    transition: none;
+  }
+}
