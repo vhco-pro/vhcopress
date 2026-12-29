@@ -122,6 +122,16 @@ Markdown renderer and its code blocks do not use this option. The example enable
 Previous/next page cards share a row whenever their title widths fit the reading column. Longer
 titles wrap the cards onto separate rows, including on narrow screens.
 
+A site that supplies its own header can opt in to `headerPaneSlots` instead of `scrollHeader`.
+Pass the header's navigation and contents mount elements through `DocsEnvironmentProvider`, using
+`null` before those elements mount. Put `data-docs-host-header` on the common ancestor of the host
+header and docs viewer. The viewer renders its pane buttons into those elements. It uses drawers
+below the host layout's pane breakpoints (1024px for navigation and 1280px for contents) and gives
+the article the full space of a collapsed pane. Use `mobileNavigationContent` to place site links
+and controls below search in the navigation drawer. Its callback receives a function that closes
+the drawer. Set `--docs-header-height` to the height the host header occupies, including any gap
+above it.
+
 The right-hand outline uses the active rail by default. Set `outline: { style: 'classic' }` in
 the `DocsEnvironmentProvider` value to use the original outline and its outer resize divider.
 A page outside `DocsViewer`, such as a blog article, can place the same outline itself:

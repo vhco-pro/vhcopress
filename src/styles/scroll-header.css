@@ -60,12 +60,14 @@
 .docs-theme-switch[aria-checked='true'] .docs-theme-switch-check { transform: translateX(18px); }
 .docs-theme-switch[aria-checked='true'] .docs-theme-switch-sun { opacity: 0; }
 .docs-theme-switch[aria-checked='true'] .docs-theme-switch-moon { opacity: 1; }
-.docs-header-sidebar, .docs-header-outline { display: none; }
-/* A collapsed integrated pane yields the entire column and opens from the header. */
-[data-docs-scroll-header] :is(.docs-header-sidebar, .docs-header-outline)[data-collapsed='true'] { display: none; }
+.docs-header-sidebar, .docs-header-outline, .docs-host-sidebar, .docs-host-outline { display: none; }
+/* A collapsed pane with a header control yields the entire column. */
+:is(.docs-header-sidebar, .docs-header-outline, .docs-host-sidebar, .docs-host-outline)[data-collapsed='true'] { display: none; }
 .docs-scroll-header :is(a, button):focus-visible, .docs-theme-switch:focus-visible { outline: 2px solid var(--docs-switch-accent, var(--color-ring, var(--ring))); outline-offset: 2px; }
-[data-docs-scroll-header] .docs-main { padding-top: 1rem; }
-[data-docs-scroll-header] .markdown-content :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: calc(var(--docs-header-height) + 1rem); }
+:is([data-docs-scroll-header], [data-docs-host-panes]) .docs-main { padding-top: 1rem; }
+:is([data-docs-scroll-header], [data-docs-host-panes]) .markdown-content :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: calc(var(--docs-header-height) + 1rem); }
+[data-docs-host-header] .docs-header-icon:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+[data-docs-host-header] .docs-header-icon:focus-visible { outline: 2px solid var(--color-ring, var(--ring)); outline-offset: 2px; }
 
 /* The approved inset glass drawer is shared by navigation and page contents. */
 .docs-sheet-glass {
@@ -88,16 +90,16 @@
 .docs-sheet-overlay-glass[data-docs-theme='light'] { background-color: rgb(0 0 0 / 18%); }
 
 /* Theme the scrollable navigation surfaces without changing the document scrollbar. */
-:is(.docs-sheet-glass > .docs-sheet-body, .docs-header-sidebar > #docs-sidebar-content, .docs-header-outline > #docs-toc-content) {
+:is(.docs-sheet-glass > .docs-sheet-body, :is(.docs-header-sidebar, .docs-host-sidebar) > #docs-sidebar-content, :is(.docs-header-outline, .docs-host-outline) > #docs-toc-content) {
   --docs-scroll-accent: var(--docs-control-accent, var(--color-primary, var(--primary)));
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-foreground, var(--foreground)) 32%, transparent) transparent;
 
   &:is(:hover, :focus-within) { scrollbar-color: var(--docs-scroll-accent) transparent; }
 }
-.docs-header-sidebar > #docs-sidebar-content, .docs-header-outline > #docs-toc-content { scrollbar-gutter: stable; }
+:is(.docs-header-sidebar, .docs-host-sidebar) > #docs-sidebar-content, :is(.docs-header-outline, .docs-host-outline) > #docs-toc-content { scrollbar-gutter: stable; }
 @media (forced-colors: none) {
-  :is(.docs-sheet-glass, .docs-header-sidebar, .docs-header-outline) ::selection {
+  :is(.docs-sheet-glass, .docs-header-sidebar, .docs-header-outline, .docs-host-sidebar, .docs-host-outline) ::selection {
     background-color: color-mix(in srgb, var(--docs-control-accent, var(--color-primary, var(--primary))) 30%, var(--color-background, var(--background)));
     color: var(--color-foreground, var(--foreground));
   }
@@ -116,9 +118,17 @@
 @media (width >= 60rem) {
   [data-docs-scroll-header]:has(#docs-toc[data-collapsed='false']) .docs-header-contents { display: none; }
 }
+@media (width >= 64rem) {
+  [data-docs-host-header]:has(.docs-host-sidebar[data-collapsed='false']) .docs-header-menu { display: none; }
+  .docs-host-sidebar { display: flex; }
+}
 @media (width >= 76.25rem) {
   [data-docs-scroll-header]:has(#docs-sidebar[data-collapsed='false']) .docs-header-menu { display: none; }
   .docs-header-default-brand, .docs-header-sidebar { display: flex; }
+}
+@media (width >= 80rem) {
+  [data-docs-host-header]:has(.docs-host-outline[data-collapsed='false']) .docs-header-contents { display: none; }
+  .docs-host-outline { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { .docs-scroll-title > *, .docs-theme-switch, .docs-theme-switch-check, .docs-theme-switch-check svg { transition: none; } }
 @supports not (backdrop-filter: blur(8px)) {
