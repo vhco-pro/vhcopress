@@ -54,9 +54,12 @@ function App() {
   );
   const home = /^\/(?:docs\/?)?$/.test(location.pathname);
   const headerMode = new URLSearchParams(window.location.search).get('header');
+  const scrollHeader = headerMode === 'external' ? false
+    : headerMode === 'sticky' || headerMode === 'default' ? undefined
+    : { title: 'vh-adlc', home: '/', brand, actions: themeSwitch };
   return (
-    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'external' ? undefined : header,
-      scrollHeader: headerMode === 'sticky' || headerMode === 'external' ? undefined : { title: 'vh-adlc', home: '/', brand, actions: themeSwitch },
+    <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'sticky' ? header : undefined,
+      scrollHeader,
       repository: new URLSearchParams(window.location.search).get('repository') === 'off' || headerMode === 'external' ? false : { url: 'https://github.com/michielvha/vh-adlc', version: 'v0.77.0', stars: 2, forks: 0 },
       footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
       {headerMode === 'external' && <div className="fixed inset-x-0 top-0 z-40">{header}</div>}

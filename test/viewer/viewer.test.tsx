@@ -1,6 +1,6 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DocsEnvironment } from '../../src/renderer/DocsEnvironment.tsx';
@@ -32,11 +32,22 @@ function open(at: string, collection: Partial<DocsCollection> = {}, environment:
 }
 
 describe('the documentation page', () => {
+  it('uses the integrated documentation header by default', async () => {
+    open('/docs/start');
+    expect(await screen.findByRole('heading', { name: 'Start' })).toBeInTheDocument();
+
+    const header = screen.getByRole('banner', { name: 'Documentation' });
+    expect(within(header).getByRole('link', { name: publicDocs.title })).toHaveAttribute('href', publicDocs.docsBase);
+    expect(within(header).getAllByRole('button').map(button => button.getAttribute('aria-label')))
+      .toEqual(['Navigation', 'On this page']);
+  });
+
   it('shows the host header and footer around the layout', async () => {
     open('/docs/start', {}, { header: <p>Host header</p>, footer: <p>Host footer</p> });
     expect(await screen.findByRole('heading', { name: 'Start' })).toBeInTheDocument();
     expect(screen.getByText('Host header')).toBeInTheDocument();
     expect(screen.getByText('Host footer')).toBeInTheDocument();
+    expect(screen.queryByRole('banner', { name: 'Documentation' })).not.toBeInTheDocument();
   });
 
   it('keeps a host header in the page flow and adds no second header offset', async () => {
@@ -48,8 +59,16 @@ describe('the documentation page', () => {
     expect(columns.className).not.toContain('--docs-header-height');
   });
 
-  it('clears a header the host fixes outside the viewer by --docs-header-height', async () => {
-    const { container } = open('/docs/start');
+  it('reserves host pane controls before the host mount points exist', async () => {
+    const { container } = open('/docs/start', {}, { headerPaneSlots: { navigation: null, contents: null } });
+
+    expect(await screen.findByRole('heading', { name: 'Start' })).toBeInTheDocument();
+    expect(container.querySelector('[data-docs-host-panes]')).toBeInTheDocument();
+    expect(screen.queryByRole('banner', { name: 'Documentation' })).not.toBeInTheDocument();
+  });
+
+  it('clears an external fixed header when the integrated header is disabled', async () => {
+    const { container } = open('/docs/start', {}, { scrollHeader: false });
     expect(await screen.findByRole('heading', { name: 'Start' })).toBeInTheDocument();
     expect(container.querySelector('.docs-layout-header')).toBeNull();
     const columns = container.querySelector('main.docs-main')!.parentElement!;

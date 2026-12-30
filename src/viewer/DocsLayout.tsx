@@ -28,7 +28,7 @@ interface DocsLayoutProps {
 export function DocsLayout({ children, collection, homepage = false }: DocsLayoutProps) {
   const { docsBase } = collection;
   const { location, Link, header, scrollHeader, headerPaneSlots, repository, footer, directives, staticRender, outline } = useDocsEnvironment();
-  const scrollingHeader = !!scrollHeader;
+  const scrollingHeader = scrollHeader !== false && (!!scrollHeader || (header === undefined && !headerPaneSlots));
   const hostControls = scrollingHeader ? undefined : headerPaneSlots;
   const headerControls = scrollingHeader || !!hostControls;
   const environment = useMemo(() => ({ directives: { codeExplorer: CodeExplorer, codeSnippet: GitHubSnippet, ...directives } }), [directives]);
