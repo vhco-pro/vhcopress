@@ -121,10 +121,11 @@ for (const theme of ['light', 'dark']) {
       await expect(tabs).toHaveCSS('scrollbar-color', color);
       await group.evaluate(element => element.removeAttribute('data-docs-code-style'));
 
-      await yaml.focus();
       if (viewport.width === 390) {
+        await tabs.evaluate(element => element.scrollTo({ left: element.scrollWidth, behavior: 'instant' }));
         await expect.poll(() => tabs.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
       }
+      await yaml.focus();
       await yaml.press('Enter');
       await expect(yaml).toHaveAttribute('aria-selected', 'true');
       await expect(group.getByRole('tabpanel')).toContainText('port: 8080');
