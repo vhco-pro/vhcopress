@@ -132,6 +132,10 @@ hide the repository badge.
 Previous/next page cards share a row whenever their title widths fit the reading column. Longer
 titles wrap the cards onto separate rows, including on narrow screens.
 
+Code blocks and code groups show a copy icon with a tooltip by default. To display the text next
+to the icon, set `codeBlocks: { showCopyLabel: true }` in `DocsEnvironmentProvider`. When rendering
+`DocsCodeBlock` directly, pass the `showCopyLabel` prop.
+
 A site that supplies its own header can opt in to `headerPaneSlots` instead of `scrollHeader`.
 Pass the header's navigation and contents mount elements through `DocsEnvironmentProvider`, using
 `null` before those elements mount. Put `data-docs-host-header` on the common ancestor of the host

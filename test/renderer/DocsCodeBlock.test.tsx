@@ -21,7 +21,18 @@ it('preserves highlighted children and permits an unlabeled plain text fence', (
   const { container } = render(<DocsCodeBlock><pre><code><span style={{ color: '#123456' }}>echo</span>{' hello\n'}</code></pre></DocsCodeBlock>);
   expect(container.querySelector('pre span')).toHaveStyle({ color: '#123456' });
   expect(container.querySelector('pre')?.textContent).toBe('echo hello\n');
-  expect(screen.getByRole('button', { name: 'Copy code' })).toHaveAttribute('type', 'button');
+  const copy = screen.getByRole('button', { name: 'Copy code' });
+  expect(copy).toHaveAttribute('type', 'button');
+  expect(copy).toHaveAttribute('title', 'Copy code');
+  expect(screen.getByText('Copy code')).toHaveClass('docs-code-copy-label-hidden');
+});
+
+it('can show the copy label and the copied confirmation', () => {
+  const { rerender } = render(<DocsCodeBlock showCopyLabel><pre><code>echo hello</code></pre></DocsCodeBlock>);
+  expect(screen.getByText('Copy code')).not.toHaveClass('docs-code-copy-label-hidden');
+  rerender(<DocsCodeBlock showCopyLabel copied><pre><code>echo hello</code></pre></DocsCodeBlock>);
+  expect(screen.getByText('Copied')).not.toHaveClass('docs-code-copy-label-hidden');
+  expect(screen.getByText('Copied')).toHaveAttribute('aria-live', 'polite');
 });
 
 it('marks a block without a language with three decorative window dots and no label', () => {

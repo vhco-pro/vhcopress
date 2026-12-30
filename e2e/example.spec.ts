@@ -18,6 +18,24 @@ test('a page shows its heading, highlighted code, a diagram and an example', asy
   expect(blocked).toEqual([]);
 });
 
+test('code copy stays accessible while its text is hidden unless enabled', async ({ page }) => {
+  for (const showLabels of [false, true]) {
+    await page.goto(`/docs/guides/start${showLabels ? '?copy-labels=on' : ''}`);
+    const blockCopy = page.getByRole('button', { name: 'Copy code', exact: true }).first();
+    const groupCopy = page.locator('.docs-code-group').getByRole('button', { name: 'Copy', exact: true });
+    for (const button of [blockCopy, groupCopy]) {
+      await expect(button).toBeVisible();
+      await expect(button.locator('svg')).toBeVisible();
+      const label = button.locator('[aria-live="polite"]');
+      if (showLabels) {
+        await expect(label).toHaveCSS('position', 'static');
+      } else {
+        await expect(label).toHaveCSS('clip-path', 'inset(50%)');
+      }
+    }
+  }
+});
+
 test('enlarged diagrams blur the page behind them and keep the diagram sharp', async ({ page }) => {
   await page.goto('/docs/guides/start?theme=dark');
   const diagram = page.getByRole('button', { name: 'Click to enlarge diagram' }).first();

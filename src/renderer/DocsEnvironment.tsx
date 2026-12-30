@@ -6,7 +6,12 @@ import type { Brand } from './brands.ts';
  * How code frames look. `framed` with the `default` tone applies when a host sets nothing;
  * `classic` keeps the transparent frame, and the `deep` tone darkens the fills in dark mode.
  */
-export interface DocsCodeBlockPresentation { style?: 'framed' | 'classic'; tone?: 'default' | 'deep' }
+export interface DocsCodeBlockPresentation {
+  style?: 'framed' | 'classic';
+  tone?: 'default' | 'deep';
+  /** Show the text beside the copy icon on code blocks and groups. Defaults to false. */
+  showCopyLabel?: boolean;
+}
 /** How Markdown tables look. `framed` applies when a host sets nothing; `open` drops the frame and keeps the tinted header as a band. */
 export interface DocsTablePresentation { style?: 'framed' | 'open' }
 /** The right-hand outline uses the active rail by default. */

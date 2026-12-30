@@ -66,7 +66,7 @@ function HighlightRequest({ cacheKey, code, lang, target }: { cacheKey: string; 
 export function MarkdownPre({ children, ...props }: MarkdownPreProps) {
   const state = useContext(CodeRenderContext);
   if (!state) throw new Error('Code blocks require MarkdownRenderer');
-  const { theme } = useDocsEnvironment();
+  const { theme, codeBlocks } = useDocsEnvironment();
   const { highlightedCode, copiedCodeId, setCopiedCodeId, enableMermaid } = state;
   const scrollPane = useRef<HTMLDivElement>(null);
   // ReactMarkdown wraps code blocks as <pre><code>...</code></pre>
@@ -164,7 +164,7 @@ export function MarkdownPre({ children, ...props }: MarkdownPreProps) {
         };
 
         return (
-          <DocsCodeBlock language={displayLang} copied={copiedCodeId === codeId} onCopy={handleCopy}>
+          <DocsCodeBlock language={displayLang} copied={copiedCodeId === codeId} onCopy={handleCopy} showCopyLabel={codeBlocks?.showCopyLabel}>
             <JsonSyntaxHighlighter
               json={codeTextTrimmed}
               maxHeight="none"
@@ -200,7 +200,7 @@ export function MarkdownPre({ children, ...props }: MarkdownPreProps) {
       const codeProps = { ...childElement.props };
       delete codeProps.node;
       return (
-        <DocsCodeBlock language={lang === 'text' ? '' : displayLang} copied={copiedCodeId === codeId} onCopy={handleCopy}>
+        <DocsCodeBlock language={lang === 'text' ? '' : displayLang} copied={copiedCodeId === codeId} onCopy={handleCopy} showCopyLabel={codeBlocks?.showCopyLabel}>
           <div ref={scrollPane} className="docs-code-scroll" tabIndex={0}>
             {html ? (
               <div dangerouslySetInnerHTML={{ __html: html }} />

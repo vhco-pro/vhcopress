@@ -2,9 +2,8 @@
 
 import { useDocsEnvironment } from './DocsEnvironment.tsx';
 import { Children, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Check, Copy } from 'lucide-react';
 import { getLanguageIcon } from './fileTypeIcons.ts';
-import { DocsCodeBlock } from './DocsCodeBlock.tsx';
+import { DocsCodeBlock, DocsCodeCopyButton } from './DocsCodeBlock.tsx';
 
 interface CodeGroupProps {
   children: ReactNode;
@@ -24,7 +23,7 @@ interface CodeGroupProps {
  * </CodeGroup>
  */
 export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProps) {
-  const { staticRender, theme, fileIcons, assetUrl } = useDocsEnvironment();
+  const { staticRender, theme, fileIcons, assetUrl, codeBlocks: presentation } = useDocsEnvironment();
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [highlightedBlocks, setHighlightedBlocks] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
@@ -106,7 +105,7 @@ export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProp
     // matches every other block in each style and tone.
     const html = highlightedBlocks[blockKey(getCode(0), getLanguage(0))];
     return (
-      <DocsCodeBlock language={getLabel(0)} copied={copied} onCopy={handleCopy}>
+      <DocsCodeBlock language={getLabel(0)} copied={copied} onCopy={handleCopy} showCopyLabel={presentation?.showCopyLabel}>
         {html ? (
           <div className="docs-code-scroll" tabIndex={0} dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
@@ -153,14 +152,13 @@ export function CodeGroup({ children, languages, defaultTab = 0 }: CodeGroupProp
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={() => { void handleCopy(); }}
+        <DocsCodeCopyButton
+          label="Copy"
+          onCopy={handleCopy}
+          copied={copied}
+          showCopyLabel={presentation?.showCopyLabel}
           className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
-        </button>
+        />
       </div>
       {/* Content panes */}
       {codeBlocks.map((_, index) => {
