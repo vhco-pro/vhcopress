@@ -59,6 +59,7 @@ function App() {
     : { title: 'vh-adlc', home: '/', brand, actions: themeSwitch };
   return (
     <DocsEnvironmentProvider value={{ location, navigate, Link, theme, header: headerMode === 'sticky' ? header : undefined,
+      codeBlocks: { showCopyLabel: new URLSearchParams(window.location.search).get('copy-labels') === 'on' },
       scrollHeader,
       repository: new URLSearchParams(window.location.search).get('repository') === 'off' || headerMode === 'external' ? false : { url: 'https://github.com/michielvha/vh-adlc', version: 'v0.77.0', stars: 2, forks: 0 },
       footer: <footer className="p-6 text-sm text-muted-foreground">Example footer</footer> }}>
