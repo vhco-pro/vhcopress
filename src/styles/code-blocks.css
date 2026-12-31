@@ -249,6 +249,10 @@ html:not(.dark) .markdown-content .shiki-wrapper pre:is(.docs-code-fallback, [cl
   color: var(--docs-code-foreground);
 }
 
+.docs-code-copy:has(> .docs-code-copy-label-hidden) {
+  justify-content: flex-end;
+}
+
 .docs-code-copy:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
