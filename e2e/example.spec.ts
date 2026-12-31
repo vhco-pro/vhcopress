@@ -33,6 +33,16 @@ test('code copy stays accessible while its text is hidden unless enabled', async
         await expect(label).toHaveCSS('clip-path', 'inset(50%)');
       }
     }
+    if (!showLabels) {
+      const { iconInset, width, height } = await blockCopy.evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        const icon = button.querySelector('svg')!.getBoundingClientRect();
+        return { iconInset: bounds.right - icon.right, width: bounds.width, height: bounds.height };
+      });
+      expect(iconInset).toBeLessThanOrEqual(1);
+      expect(width).toBeGreaterThanOrEqual(44);
+      expect(height).toBeGreaterThanOrEqual(44);
+    }
   }
 });
 
