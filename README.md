@@ -78,6 +78,11 @@ my-project/
 ```
 ````
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/folder-structure-explorer-dark.webp">
+  <img src="docs/images/folder-structure-explorer-light.webp" width="576" alt="A folder structure in a frame, with the root folder in its header and folders that open and close">
+</picture>
+
 Text two spaces after a name, or after `#`, `//` or `←`, becomes the comment of that entry. The
 connectors `|--` and `` `-- ``, the output of the `tree` command and plain indentation work too.
 
@@ -90,6 +95,11 @@ my-project/
 └── main.go
 ```
 ````
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/folder-structure-quiet-dark.webp">
+  <img src="docs/images/folder-structure-quiet-light.webp" width="576" alt="The same structure without a frame, with lines from each folder to what it holds">
+</picture>
 
 To use that look everywhere, set `fileTrees: { style: 'quiet' }` in `DocsEnvironmentProvider`. A
 fence marked `tree explorer` then brings the frame back for one structure.
