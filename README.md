@@ -5,7 +5,7 @@ command. It works with any router, and your application supplies the theme, head
 
 | Entry | What it gives you |
 | --- | --- |
-| `vhcopress/renderer` | `MarkdownRenderer` with callouts, cards, code groups, highlighting and Mermaid diagrams |
+| `vhcopress/renderer` | `MarkdownRenderer` with callouts, cards, folder structures, code groups, highlighting and Mermaid diagrams |
 | `vhcopress/viewer` | `DocsIndex` and `DocsViewer`: layout, sidebar, search, pages, code explorers and snippets |
 | `vhcopress/build` | Turns a folder of Markdown into the files the viewer reads |
 | `vhcopress/seo` | Canonical routes, `<head>` metadata + JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, and SEO lint |
@@ -62,6 +62,52 @@ the cards stay as wide as the text around them:
 - [Kubernetes](./kubernetes.md): Install it with Helm.
 :::
 ```
+
+### Folder structures
+
+Type a folder structure as you would in any Markdown file. It stays readable on GitHub, and the site
+shows it with file icons, folders that open and close, and a button that copies the original text:
+
+````markdown
+```tree
+my-project/
+├── README.md
+└── src/             the program
+    ├── main.go
+    └── server.go    listens on port 8080
+```
+````
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/folder-structure-explorer-dark.webp">
+  <img src="docs/images/folder-structure-explorer-light.webp" width="576" alt="A folder structure in a frame, with the root folder in its header and folders that open and close">
+</picture>
+
+Text two spaces after a name, or after `#`, `//` or `←`, becomes the comment of that entry. The
+connectors `|--` and `` `-- ``, the output of the `tree` command and plain indentation work too.
+
+Add one word for a lighter look without a frame, where every folder stays open:
+
+````markdown
+```tree quiet
+my-project/
+├── README.md
+└── main.go
+```
+````
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/folder-structure-quiet-dark.webp">
+  <img src="docs/images/folder-structure-quiet-light.webp" width="576" alt="The same structure without a frame, with lines from each folder to what it holds">
+</picture>
+
+To use that look everywhere, set `fileTrees: { style: 'quiet' }` in `DocsEnvironmentProvider`. A
+fence marked `tree explorer` then brings the frame back for one structure.
+
+A `text` fence, or one without a language, is shown this way when it is clearly a folder structure.
+Most API addresses, job lists and diagrams stay code blocks, but names alone cannot always tell them
+apart. Mark the fence `tree` when a structure is not recognised, for example because its names contain
+spaces, and give a list that is taken for one another language, such as `plaintext`.
 
 ## Styles
 

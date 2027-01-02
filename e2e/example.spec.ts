@@ -46,6 +46,24 @@ test('code copy stays accessible while its text is hidden unless enabled', async
   }
 });
 
+test('code bars draw one pixel lower on a phone and keep a 44 pixel touch area', async ({ page }) => {
+  for (const [width, drawn] of [[390, 43], [1280, 44]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/docs/guides/start');
+    for (const button of [page.locator('.docs-code-block .docs-code-copy').first(), page.locator('.docs-code-explorer .docs-code-action').first()]) {
+      const { height, reached } = await button.evaluate(node => {
+        // Clear of the sticky header and the edges of the window.
+        node.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = node.getBoundingClientRect();
+        const x = box.x + box.width / 2;
+        return { height: box.height, reached: [box.y + 0.5, box.y + 43.5].every(y => node.contains(document.elementFromPoint(x, y))) };
+      });
+      expect(height).toBe(drawn);
+      expect(reached).toBe(true);
+    }
+  }
+});
+
 test('enlarged diagrams blur the page behind them and keep the diagram sharp', async ({ page }) => {
   await page.goto('/docs/guides/start?theme=dark');
   const diagram = page.getByRole('button', { name: 'Click to enlarge diagram' }).first();
