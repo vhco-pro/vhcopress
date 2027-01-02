@@ -64,6 +64,33 @@ test('code bars draw one pixel lower on a phone and keep a 44 pixel touch area',
   }
 });
 
+test('the copy button of a code group has a 44 pixel touch area on a phone in a bar of the same height', async ({ page }) => {
+  const heights: number[] = [];
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/docs/guides/start');
+    const head = page.locator('.docs-code-group-head').first();
+    heights.push((await head.boundingBox())!.height);
+    if (width !== 390) continue;
+    const area = await head.locator('[data-copy-code]').evaluate(node => {
+      node.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const box = node.getBoundingClientRect();
+      const reach = (stepX: number, stepY: number) => {
+        let distance = 0;
+        while (node.contains(document.elementFromPoint(box.x + box.width / 2 + stepX * (distance + 0.5), box.y + box.height / 2 + stepY * (distance + 0.5)))) distance += 0.5;
+        return distance;
+      };
+      return { width: reach(-1, 0) + reach(1, 0), height: reach(0, -1) + reach(0, 1) };
+    });
+    expect(area.width).toBeGreaterThanOrEqual(43.5);
+    expect(area.height).toBeGreaterThanOrEqual(43.5);
+    const tab = head.getByRole('tab').last();
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+  }
+  expect(heights[0]).toBe(heights[1]);
+});
+
 test('enlarged diagrams blur the page behind them and keep the diagram sharp', async ({ page }) => {
   await page.goto('/docs/guides/start?theme=dark');
   const diagram = page.getByRole('button', { name: 'Click to enlarge diagram' }).first();

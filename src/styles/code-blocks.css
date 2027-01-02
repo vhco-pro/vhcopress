@@ -469,4 +469,19 @@ html:not(.dark) .markdown-content .shiki-wrapper pre:is(.docs-code-fallback, [cl
     z-index: 1;
     inset: 0 0 -1px;
   }
+
+  /* A code group's bar is lower, so its button reaches from the top of the bar to just below it. */
+  .docs-code-group-head > [data-copy-code] {
+    position: relative;
+  }
+
+  .docs-code-group-head > [data-copy-code]::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: calc(50% - 18px);
+    right: -0.5rem;
+    left: -0.5rem;
+    height: 44px;
+  }
 }
