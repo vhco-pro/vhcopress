@@ -452,3 +452,21 @@ html:not(.dark) .markdown-content .shiki-wrapper pre:is(.docs-code-fallback, [cl
 .docs-code-explorer-dialog .docs-code-explorer-tree {
   max-width: min(24rem, 30%);
 }
+
+/*
+ * On a phone the buttons, and with them the bar, draw one pixel lower. The touch area keeps its
+ * 44 pixels by reaching over the line below the bar; above it, the frame would clip it.
+ */
+@media (width < 40rem) {
+  :is(.docs-code-copy, .docs-code-action) {
+    position: relative;
+    min-height: 43px;
+  }
+
+  :is(.docs-code-copy, .docs-code-action)::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 -1px;
+  }
+}
