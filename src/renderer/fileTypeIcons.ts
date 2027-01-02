@@ -1,6 +1,6 @@
 // Copyright 2025 VH & Co BV. Licensed under the Apache License, Version 2.0.
 
-/** Maps file extensions to icon filenames (without .svg). Used by CodeExplorer/FileTreeViewer. */
+/** Maps file extensions to icon filenames (without .svg). Used by CodeExplorer/FileTree. */
 const EXT_TO_ICON: Record<string, string> = {
   tf: 'terraform',
   tfvars: 'terraform',
@@ -43,6 +43,18 @@ const EXT_TO_ICON: Record<string, string> = {
   conf: 'nginx',
   nginx: 'nginx',
 };
+
+/** Files that are common in a project and have no icon of their own. */
+const OTHER_FILE_EXTENSIONS = new Set([
+  'bat', 'cfg', 'crt', 'csv', 'gif', 'gz', 'hbs', 'ico', 'j2', 'jpeg', 'jpg', 'key', 'kt', 'lock', 'log', 'mdx', 'mjs', 'mod', 'pdf',
+  'pem', 'png', 'proto', 'scss', 'sum', 'svelte', 'svg', 'swift', 'tar', 'template', 'tmpl', 'tpl', 'txt', 'vue', 'webp', 'zip',
+]);
+
+/** Whether the name ends in an extension that files in a project usually have. */
+export function hasFileExtension(name: string): boolean {
+  const extension = /[^/]\.([a-z][a-z0-9]*)$/i.exec(name)?.[1]?.toLowerCase();
+  return extension !== undefined && (Object.hasOwn(EXT_TO_ICON, extension) || OTHER_FILE_EXTENSIONS.has(extension));
+}
 
 /** Maps language keywords/names to icon filenames. Used by CodeGroup tabs. */
 const LANG_TO_ICON: Record<string, string> = {

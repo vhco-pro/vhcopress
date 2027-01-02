@@ -3,7 +3,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { cn } from './cn.ts';
 import { DocsCodeBlock } from './DocsCodeBlock.tsx';
 import { useDocsEnvironment, type DocsTheme } from './DocsEnvironment.tsx';
-import { FileTreeViewer } from './FileTreeViewer.tsx';
+import { FileTree } from './FileTree.tsx';
+import { parseFileTree } from './fileTree.ts';
 import { JsonSyntaxHighlighter } from './JsonSyntaxHighlighter.tsx';
 import { MermaidDiagram } from './MermaidDiagram.tsx';
 import { isRecord, type ReactElementLike } from './nodes.ts';
@@ -66,7 +67,7 @@ function HighlightRequest({ cacheKey, code, lang, target }: { cacheKey: string; 
 export function MarkdownPre({ children, ...props }: MarkdownPreProps) {
   const state = useContext(CodeRenderContext);
   if (!state) throw new Error('Code blocks require MarkdownRenderer');
-  const { theme, codeBlocks } = useDocsEnvironment();
+  const { theme, codeBlocks, fileTrees } = useDocsEnvironment();
   const { highlightedCode, copiedCodeId, setCopiedCodeId, enableMermaid } = state;
   const scrollPane = useRef<HTMLDivElement>(null);
   // ReactMarkdown wraps code blocks as <pre><code>...</code></pre>
@@ -142,9 +143,26 @@ export function MarkdownPre({ children, ...props }: MarkdownPreProps) {
         return <MermaidDiagram code={codeTextTrimmed} />;
       }
 
-      // For tree / filetree, render interactive file tree visualization
-      if (lang === 'tree' || lang === 'filetree') {
-        return <FileTreeViewer content={codeTextTrimmed} />;
+      // A folder structure: labelled as a tree, or plain text that is clearly one. Anything else stays code.
+      const labelledTree = lang === 'tree' || lang === 'filetree';
+      const fileTree = labelledTree || lang === 'text' ? parseFileTree(codeText, labelledTree) : null;
+      if (fileTree) {
+        // Markdown ends the text of every fence with a line break that the author did not type.
+        const original = codeText.replace(/\n$/, '');
+        const codeId = `tree-${hashCode(original)}`;
+        const handleCopy = async () => {
+          try {
+            await navigator.clipboard.writeText(original);
+            setCopiedCodeId(codeId);
+            setTimeout(() => setCopiedCodeId(null), 2000);
+          } catch (err) {
+            console.error('Failed to copy code:', err);
+          }
+        };
+        const classes = className.split(/\s+/);
+        const style = classes.includes('language-tree-quiet') ? 'quiet' : classes.includes('language-tree-explorer') ? 'explorer' : fileTrees?.style ?? 'explorer';
+        // The key gives another structure in the same place open folders of its own.
+        return <FileTree key={`${style} ${original}`} entries={fileTree} style={style} copied={copiedCodeId === codeId} onCopy={handleCopy} showCopyLabel={codeBlocks?.showCopyLabel} />;
       }
 
       // Display language label (use original lang before mapping for display)

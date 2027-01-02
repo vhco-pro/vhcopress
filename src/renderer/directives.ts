@@ -265,6 +265,22 @@ export function remarkDirectives() {
   };
 }
 
+/**
+ * Carries the style word of a folder structure, as in `tree quiet`, to the rendered code element. It
+ * travels as a language class, which survives both the raw HTML step and the sanitizer.
+ */
+export function remarkFileTreeStyle() {
+  const visit = (node: unknown) => {
+    if (!isRecord(node)) return;
+    if (isCodeNode(node) && typeof node.lang === 'string' && /^(?:text|tree|filetree)$/.test(node.lang)) {
+      const style = /(?:^|\s)(explorer|quiet)(?:\s|$)/.exec(typeof node.meta === 'string' ? node.meta : '')?.[1];
+      if (style) node.data = { hProperties: { className: [`language-${node.lang}`, `language-tree-${style}`] } };
+    }
+    if (Array.isArray(node.children)) node.children.forEach(visit);
+  };
+  return visit;
+}
+
 export function codeGroupToHast(node: unknown) {
   const n = node as { items?: CodeGroupItem[] };
   return {

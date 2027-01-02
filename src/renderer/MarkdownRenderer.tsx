@@ -14,7 +14,7 @@ import { parseCallout } from './callouts.ts';
 import { cn } from './cn.ts';
 import { CodeGroup } from './CodeGroup.tsx';
 import { Dialog, DialogContent, DialogTitle } from './Dialog.tsx';
-import { codeExplorerToHast, codeGroupItems, codeGroupToHast, codeSnippetToHast, remarkDirectives } from './directives.ts';
+import { codeExplorerToHast, codeGroupItems, codeGroupToHast, codeSnippetToHast, remarkDirectives, remarkFileTreeStyle } from './directives.ts';
 import { DocImage } from './DocImage.tsx';
 import { DocMetadata } from './DocMetadata.tsx';
 import { useDocsEnvironment } from './DocsEnvironment.tsx';
@@ -448,7 +448,7 @@ export function MarkdownRenderer({
   const rehypePlugins = trustedHtml ? trustedRehypePlugins : untrustedRehypePlugins;
   const renderedMarkdown = useMemo(() => (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm, remarkDirectives]}
+      remarkPlugins={[remarkGfm, remarkDirectives, remarkFileTreeStyle]}
       remarkRehypeOptions={
         {
           handlers: {

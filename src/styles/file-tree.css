@@ -1,0 +1,225 @@
+/* Copyright 2027 VH & Co BV. Licensed under the Apache License, Version 2.0. */
+/* Folder structures. They read the code frame's tokens, so a host's style and tone apply here too. */
+.docs-file-tree {
+  --docs-file-tree-line: rgba(100, 116, 139, 0.45);
+  --docs-file-tree-step: 1.5rem;
+  position: relative;
+  margin: 1rem 0;
+  color: var(--docs-code-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.dark .docs-file-tree {
+  --docs-file-tree-line: rgba(148, 163, 184, 0.32);
+}
+
+/* The prose list rules carry markers and margins; a tree has neither. */
+.markdown-content .docs-file-tree :is(ul, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-file-tree-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.docs-file-tree-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.25rem;
+  color: var(--docs-code-muted);
+}
+
+.docs-file-tree-icon :is(img, svg) {
+  width: 1.125rem;
+  height: 1.125rem;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+.docs-file-tree-closed,
+.docs-file-tree details:not([open]) > summary .docs-file-tree-open {
+  display: none;
+}
+
+.docs-file-tree details:not([open]) > summary .docs-file-tree-closed {
+  display: block;
+}
+
+.docs-file-tree-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Name and comment wrap as one box beside the icon, so a second line stays under the name. */
+.docs-file-tree-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  min-width: 0;
+}
+
+.docs-file-tree-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.docs-file-tree-name[data-folder] {
+  font-weight: 600;
+}
+
+.docs-file-tree-comment {
+  color: var(--docs-code-muted);
+  font-size: 0.8125rem;
+  word-spacing: 0.06em;
+  text-wrap: pretty;
+}
+
+/* Explorer: the code block's frame, the root in its header, folders that open and close. */
+.docs-file-tree[data-style='explorer'] {
+  overflow: hidden;
+  border: 1px solid var(--docs-frame-edge);
+  border-radius: 0.5rem;
+  background: var(--docs-frame-body);
+  box-shadow: inset 0 1px 0 var(--docs-frame-highlight);
+  backdrop-filter: var(--docs-frame-blur, none);
+}
+
+.docs-file-tree-title {
+  display: inline-flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0;
+  color: var(--docs-code-foreground);
+}
+
+.docs-file-tree-actions {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.docs-file-tree-body {
+  padding: 0.375rem 0;
+}
+
+.docs-file-tree-body .docs-file-tree-row {
+  padding: 0.1875rem 0.9rem 0.1875rem calc(0.625rem + var(--docs-file-tree-depth) * var(--docs-file-tree-step));
+}
+
+.docs-file-tree summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.docs-file-tree summary::-webkit-details-marker {
+  display: none;
+}
+
+.docs-file-tree summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.docs-file-tree-chevron {
+  flex: none;
+  width: 1rem;
+  height: 1.25rem;
+  color: var(--docs-code-muted);
+}
+
+.docs-file-tree details[open] > summary > .docs-file-tree-chevron {
+  transform: rotate(90deg);
+}
+
+/* One guide per open folder, under its chevron. */
+.docs-file-tree details > ul {
+  position: relative;
+}
+
+.docs-file-tree details > ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(1.125rem + (var(--docs-file-tree-depth) - 1) * var(--docs-file-tree-step));
+  border-left: 1px solid var(--docs-frame-edge);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-file-tree summary:hover {
+    background: color-mix(in srgb, var(--docs-code-foreground) 5%, transparent);
+  }
+}
+
+/* Every row grows for a finger, not only the folders, so the list keeps one rhythm. */
+@media (pointer: coarse) {
+  .docs-file-tree-body .docs-file-tree-row {
+    padding-block: 0.5rem;
+  }
+}
+
+/* Quiet: no frame. Lines run from the middle of a folder's icon to each entry it holds. */
+.docs-file-tree[data-style='quiet'] {
+  display: flow-root;
+  padding: 0.25rem 0;
+}
+
+.docs-file-tree[data-style='quiet'] > .docs-code-copy {
+  /* Floats, so the first row ends where the button begins, whatever its label; the next rows run on. */
+  float: right;
+  margin: -0.375rem 0 -0.75rem 1rem;
+  color: var(--docs-code-muted);
+}
+
+.docs-file-tree[data-style='quiet'] > .docs-code-copy:is(:hover, :focus-visible) {
+  color: var(--docs-code-foreground);
+}
+
+.docs-file-tree[data-style='quiet'] .docs-file-tree-row {
+  padding: 0.25rem 0;
+}
+
+.markdown-content .docs-file-tree[data-style='quiet'] li > ul {
+  padding-left: 1.625rem;
+}
+
+.docs-file-tree[data-style='quiet'] li li {
+  position: relative;
+}
+
+.docs-file-tree[data-style='quiet'] li li::before,
+.docs-file-tree[data-style='quiet'] li li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1.0625rem;
+  border-left: 1px solid var(--docs-file-tree-line);
+}
+
+.docs-file-tree[data-style='quiet'] li li::before {
+  width: 0.75rem;
+  height: 0.875rem;
+  border-bottom: 1px solid var(--docs-file-tree-line);
+  border-bottom-left-radius: 0.375rem;
+}
+
+.docs-file-tree[data-style='quiet'] li li:not(:last-child)::after {
+  bottom: 0;
+}

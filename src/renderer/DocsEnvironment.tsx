@@ -14,6 +14,10 @@ export interface DocsCodeBlockPresentation {
 }
 /** How Markdown tables look. `framed` applies when a host sets nothing; `open` drops the frame and keeps the tinted header as a band. */
 export interface DocsTablePresentation { style?: 'framed' | 'open' }
+/** `explorer` has the code block's frame and folders that open and close; `quiet` shows only guide lines and icons. */
+export type DocsFileTreeStyle = 'explorer' | 'quiet';
+/** How folder structures look. `explorer` applies when a host sets nothing; a fence can choose for itself. */
+export interface DocsFileTreePresentation { style?: DocsFileTreeStyle }
 /** The right-hand outline uses the active rail by default. */
 export interface DocsOutlinePresentation { style?: 'rail' | 'classic' }
 /**
@@ -91,6 +95,7 @@ export interface DocsEnvironment {
   files?: Record<string, string>;
   codeBlocks?: DocsCodeBlockPresentation;
   tables?: DocsTablePresentation;
+  fileTrees?: DocsFileTreePresentation;
   outline?: DocsOutlinePresentation;
   diagrams?: DocsDiagramPresentation;
   images?: DocsImagePresentation;
